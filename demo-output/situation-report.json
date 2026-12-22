@@ -1,0 +1,626 @@
+{
+  "ai_available": false,
+  "brief": {
+    "ai_generated": true,
+    "generated_ts_ms": 1797882012000,
+    "markdown": "# 灾情简报（AI 辅助生成 · 需人工复核）\n- 生成时间：2026-12-22 03:40:12（本地时间 UTC+8）\n- 数据范围：最近 30 分钟 · 授权房间 5 个 · 节点 15 台\n- 模型：rule-fallback · 生成耗时：12 ms（规则计算）\n- 生成方式：规则兜底（规则生成，非AI 模型）\n\n## 一、总体概况\n在线节点 10/15，覆盖 5 个片区；统计窗口内新增求助 10 条，归并为 9 起事件；1 个片区离线率偏高。\n\n## 二、事件与求助（按紧急度排序）\n| 编号 | 类型 | 位置 / 片区 | 人数 | 紧急度 | 状态 | 摘要 | 来源消息 |\n|---|---|---|---|---|---|---|---|\n| inc_20261222_0006 | 建筑受损 | 待核实 | 未知 | 紧急 | 活跃（待复核） | 位置待核实有建筑受损相关求助，共归并 1 条消息，最近一条时间 03:34:42。 | 1 条 |\n| inc_20261222_0004 | 受伤 | 待核实 | 未知 | 紧急 | 活跃（待复核） | 位置待核实有受伤相关求助，共归并 1 条消息，最近一条时间 03:31:12。 | 1 条 |\n| inc_20261222_0008 | 被困 | D栋2单元 | 未知 | 高 | 活跃（待复核） | D栋2单元有被困相关求助，共归并 1 条消息，最近一条时间 03:37:12。 | 1 条 |\n| inc_20261222_0007 | 寻人 | 待核实 | 未知 | 高 | 活跃（待复核） | 位置待核实有寻人相关求助，共归并 1 条消息，最近一条时间 03:35:12。 | 1 条 |\n| inc_20261222_0005 | 道路损毁 | 建设路 | 未知 | 高 | 活跃（待复核） | 建设路有道路损毁相关求助，共归并 1 条消息，最近一条时间 03:33:12。 | 1 条 |\n| inc_20261222_0003 | 受伤 | B栋5单元 | 未知 | 高 | 活跃（待复核） | B栋5单元有受伤相关求助，共归并 1 条消息，最近一条时间 03:30:07。 | 1 条 |\n| inc_20261222_0001 | 被困 | A栋3单元 | 2 | 高 | 活跃（待复核） | A栋3单元有2人被困相关求助，共归并 2 条消息，最近一条时间 03:27:12。 | 2 条 |\n| inc_20261222_0002 | 缺水缺粮缺药 | C栋 | 未知 | 高 | 活跃（待复核） | C栋有缺水缺粮缺药相关求助，共归并 1 条消息，最近一条时间 03:25:12。 | 1 条 |\n| inc_20261222_0009 | 缺水缺粮缺药 | E栋 | 未知 | 中 | 活跃（待复核） | E栋有缺水缺粮缺药相关求助，共归并 1 条消息，最近一条时间 03:39:12。 | 1 条 |\n\n## 三、区域在线情况（确定性统计）\n| 片区 | 节点总数 | 在线 | 离线占比 | 平均电量 | 风险 |\n|---|---|---|---|---|---|\n| A区 | 6 | 2 | 67% | 26% | 高危（设备失联，不代表人员遇险） |\n| B区 | 3 | 3 | 0% | 61% | 正常 |\n| C区 | 3 | 3 | 0% | 82% | 正常 |\n| D区 | 2 | 1 | 50% | 28% | 正常 |\n| 指挥中心 | 1 | 1 | 0% | 86% | 正常 |\n\n> 说明：离线仅表示设备失联，不代表人员遇险。\n\n## 四、物资 / 医疗 / 寻人线索\n- 物资缺口：A栋3单元：饮用水 2 箱、降压药 1 盒待送达；C栋：饮用水与口粮缺口较大\n- 医疗求助：B栋5单元有人受伤流血，等待医护；E栋有人发烧，需要退烧药\n- 寻人：7 岁儿童走失（红色外套），已报指挥中心\n\n## 五、疑似不实信息（待人工核验）\n- 消息 `msg-0010`：「转发：据说全市已经全部恢复供水了，一切恢复正常，都好了」—— 疑似不实，请人工核验：无来源的转述（听说 / 转发 / 据说）；含绝对化表述（全部 / 所有 / 100%）；与官方通知 notice-0001 关于「供水」的表述不一致；10 分钟内被复制到 2 个房间（conf 0.92）\n- 消息 `msg-0011`：「转发：据说全市已经全部恢复供水了，一切恢复正常，都好了」—— 疑似不实，请人工核验：无来源的转述（听说 / 转发 / 据说）；含绝对化表述（全部 / 所有 / 100%）；与官方通知 notice-0001 关于「供水」的表述不一致；10 分钟内被复制到 2 个房间（conf 0.92）\n\n> 以上仅为规则/模型提示的疑似线索，请人工核验原始消息；系统不判定真假，也不删除或修改原消息。\n\n## 六、设备与算力建议\n- 「小周的手机」电量 18%，建议停止其算力，保留通信（规则 battery_compute_le20）\n- 「李医生的平板」电量 14%，建议停止其算力，保留通信（规则 battery_compute_le20）\n- 4 台节点温度 ≥ 45°C，建议降低算力负载 / 暂停 AI 一段时间（规则 thermal_cluster_ge45）\n- 可用算力余量 22% < 30%，建议减少 API 并发或切换更小模型（规则 compute_headroom_lt30）\n- 「陈叔的手机」电量 12%，建议保留通信、减少非必要使用（规则 battery_member_le20）\n- 「王姐的手机」电量 9%，建议保留通信、减少非必要使用（规则 battery_member_le20）\n- 「赵哥的手机」电量 20%，建议保留通信、减少非必要使用（规则 battery_member_le20）\n- 「D区联络员 1」电量 15%，建议保留通信、减少非必要使用（规则 battery_member_le20）\n- 当前推理：分布式 3 节点，约 8.5 tok/s；链路 1 Mbps 弱网，API 限流为 1 并发\n\n## 七、待办建议（供参考，需人工确认后执行）\n1. 核实「位置待核实」的建筑受损情况（inc_20261222_0006，来源 1 条消息，人工确认后处理）\n2. 核实「位置待核实」的受伤情况（inc_20261222_0004，来源 1 条消息，人工确认后处理）\n3. 核实「D栋2单元」的被困情况（inc_20261222_0008，来源 1 条消息，人工确认后处理）\n4. 向 A区 派出联络员，了解设备集中离线原因（离线 4/6）\n\n> ⚠️ 本简报由本地 AI 辅助生成，可能存在遗漏、归并错误或误判；所有结论与数字请以原始消息与人工核实为准。不构成医疗、救援或生死判断依据。\n",
+    "model": "rule-fallback",
+    "needs_human_review": true,
+    "numbers_checked": true,
+    "rule_generated": true
+  },
+  "classifications": [
+    {
+      "category": "not_request",
+      "confidence": 0.6000000238418579,
+      "matched_keywords": [],
+      "msg_id": "msg-0001",
+      "reason": "未命中求助关键词",
+      "rule_generated": true,
+      "severity": "low",
+      "uncertain": false
+    },
+    {
+      "category": "trapped",
+      "confidence": 0.6200000047683716,
+      "matched_keywords": [
+        "被困",
+        "出不来"
+      ],
+      "msg_id": "msg-0002",
+      "reason": "命中关键词：被困、出不来，归入被困",
+      "rule_generated": true,
+      "severity": "high",
+      "uncertain": false
+    },
+    {
+      "category": "water_food_medicine",
+      "confidence": 0.7599999904632568,
+      "matched_keywords": [
+        "缺水",
+        "缺粮",
+        "降压药",
+        "两天没吃"
+      ],
+      "msg_id": "msg-0006",
+      "reason": "命中关键词：缺水、缺粮、降压药、两天没吃，归入缺水缺粮缺药",
+      "rule_generated": true,
+      "severity": "high",
+      "uncertain": false
+    },
+    {
+      "category": "trapped",
+      "confidence": 0.6200000047683716,
+      "matched_keywords": [
+        "被困",
+        "出不来"
+      ],
+      "msg_id": "msg-0003",
+      "reason": "命中关键词：被困、出不来，归入被困",
+      "rule_generated": true,
+      "severity": "high",
+      "uncertain": false
+    },
+    {
+      "category": "injured",
+      "confidence": 0.6200000047683716,
+      "matched_keywords": [
+        "受伤",
+        "流血"
+      ],
+      "msg_id": "msg-0004",
+      "reason": "命中关键词：受伤、流血，归入受伤",
+      "rule_generated": true,
+      "severity": "high",
+      "uncertain": false
+    },
+    {
+      "category": "injured",
+      "confidence": 0.550000011920929,
+      "matched_keywords": [
+        "大出血"
+      ],
+      "msg_id": "msg-0005",
+      "reason": "命中关键词：大出血，归入受伤",
+      "rule_generated": true,
+      "severity": "critical",
+      "uncertain": false
+    },
+    {
+      "category": "road_damaged",
+      "confidence": 0.7599999904632568,
+      "matched_keywords": [
+        "道路",
+        "塌方",
+        "无法通行",
+        "冲毁"
+      ],
+      "msg_id": "msg-0007",
+      "reason": "命中关键词：道路、塌方、无法通行、冲毁，归入道路损毁",
+      "rule_generated": true,
+      "severity": "high",
+      "uncertain": false
+    },
+    {
+      "category": "building_damaged",
+      "confidence": 0.7599999904632568,
+      "matched_keywords": [
+        "房子",
+        "墙体",
+        "裂缝",
+        "屋顶"
+      ],
+      "msg_id": "msg-0008",
+      "reason": "命中关键词：房子、墙体、裂缝、屋顶，归入建筑受损",
+      "rule_generated": true,
+      "severity": "critical",
+      "uncertain": false
+    },
+    {
+      "category": "missing_person",
+      "confidence": 0.6899999976158142,
+      "matched_keywords": [
+        "走失",
+        "联系不上",
+        "寻找"
+      ],
+      "msg_id": "msg-0009",
+      "reason": "命中关键词：走失、联系不上、寻找，归入寻人",
+      "rule_generated": true,
+      "severity": "high",
+      "uncertain": false
+    },
+    {
+      "category": "not_request",
+      "confidence": 0.6000000238418579,
+      "matched_keywords": [],
+      "msg_id": "msg-0010",
+      "reason": "未命中求助关键词",
+      "rule_generated": true,
+      "severity": "low",
+      "uncertain": false
+    },
+    {
+      "category": "not_request",
+      "confidence": 0.6000000238418579,
+      "matched_keywords": [],
+      "msg_id": "msg-0011",
+      "reason": "未命中求助关键词",
+      "rule_generated": true,
+      "severity": "low",
+      "uncertain": false
+    },
+    {
+      "category": "trapped",
+      "confidence": 0.6200000047683716,
+      "matched_keywords": [
+        "被困",
+        "困在"
+      ],
+      "msg_id": "msg-0012",
+      "reason": "命中关键词：被困、困在，归入被困",
+      "rule_generated": true,
+      "severity": "high",
+      "uncertain": false
+    },
+    {
+      "category": "not_request",
+      "confidence": 0.6000000238418579,
+      "matched_keywords": [],
+      "msg_id": "msg-0013",
+      "reason": "未命中求助关键词",
+      "rule_generated": true,
+      "severity": "low",
+      "uncertain": false
+    },
+    {
+      "category": "not_request",
+      "confidence": 0.6000000238418579,
+      "matched_keywords": [],
+      "msg_id": "msg-0014",
+      "reason": "未命中求助关键词",
+      "rule_generated": true,
+      "severity": "low",
+      "uncertain": false
+    },
+    {
+      "category": "not_request",
+      "confidence": 0.6000000238418579,
+      "matched_keywords": [],
+      "msg_id": "msg-0015",
+      "reason": "未命中求助关键词",
+      "rule_generated": true,
+      "severity": "low",
+      "uncertain": false
+    },
+    {
+      "category": "water_food_medicine",
+      "confidence": 0.550000011920929,
+      "matched_keywords": [
+        "退烧药"
+      ],
+      "msg_id": "msg-0016",
+      "reason": "命中关键词：退烧药，归入缺水缺粮缺药",
+      "rule_generated": true,
+      "severity": "medium",
+      "uncertain": false
+    },
+    {
+      "category": "not_request",
+      "confidence": 0.6000000238418579,
+      "matched_keywords": [],
+      "msg_id": "msg-0017",
+      "reason": "未命中求助关键词",
+      "rule_generated": true,
+      "severity": "low",
+      "uncertain": false
+    }
+  ],
+  "clusters": [
+    {
+      "ai_generated": false,
+      "area": null,
+      "category": "building_damaged",
+      "cluster_id": "inc_20261222_0006",
+      "confidence": 0.7599999904632568,
+      "first_seen_ts": 1797881682000,
+      "last_seen_ts": 1797881682000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "critical",
+      "source_msg_ids": [
+        "msg-0008"
+      ],
+      "status": "active",
+      "summary": "位置待核实有建筑受损相关求助，共归并 1 条消息，最近一条时间 03:34:42。",
+      "title": "位置待核实建筑受损求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": null,
+      "category": "injured",
+      "cluster_id": "inc_20261222_0004",
+      "confidence": 0.550000011920929,
+      "first_seen_ts": 1797881472000,
+      "last_seen_ts": 1797881472000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "critical",
+      "source_msg_ids": [
+        "msg-0005"
+      ],
+      "status": "active",
+      "summary": "位置待核实有受伤相关求助，共归并 1 条消息，最近一条时间 03:31:12。",
+      "title": "位置待核实受伤求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": "D栋2单元",
+      "category": "trapped",
+      "cluster_id": "inc_20261222_0008",
+      "confidence": 0.6200000047683716,
+      "first_seen_ts": 1797881832000,
+      "last_seen_ts": 1797881832000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "high",
+      "source_msg_ids": [
+        "msg-0012"
+      ],
+      "status": "active",
+      "summary": "D栋2单元有被困相关求助，共归并 1 条消息，最近一条时间 03:37:12。",
+      "title": "D栋2单元被困求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": null,
+      "category": "missing_person",
+      "cluster_id": "inc_20261222_0007",
+      "confidence": 0.6899999976158142,
+      "first_seen_ts": 1797881712000,
+      "last_seen_ts": 1797881712000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "high",
+      "source_msg_ids": [
+        "msg-0009"
+      ],
+      "status": "active",
+      "summary": "位置待核实有寻人相关求助，共归并 1 条消息，最近一条时间 03:35:12。",
+      "title": "位置待核实寻人求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": "建设路",
+      "category": "road_damaged",
+      "cluster_id": "inc_20261222_0005",
+      "confidence": 0.7599999904632568,
+      "first_seen_ts": 1797881592000,
+      "last_seen_ts": 1797881592000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "high",
+      "source_msg_ids": [
+        "msg-0007"
+      ],
+      "status": "active",
+      "summary": "建设路有道路损毁相关求助，共归并 1 条消息，最近一条时间 03:33:12。",
+      "title": "建设路道路损毁求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": "B栋5单元",
+      "category": "injured",
+      "cluster_id": "inc_20261222_0003",
+      "confidence": 0.6200000047683716,
+      "first_seen_ts": 1797881407000,
+      "last_seen_ts": 1797881407000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "high",
+      "source_msg_ids": [
+        "msg-0004"
+      ],
+      "status": "active",
+      "summary": "B栋5单元有受伤相关求助，共归并 1 条消息，最近一条时间 03:30:07。",
+      "title": "B栋5单元受伤求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": "A栋3单元",
+      "category": "trapped",
+      "cluster_id": "inc_20261222_0001",
+      "confidence": 0.6200000047683716,
+      "first_seen_ts": 1797880932000,
+      "last_seen_ts": 1797881232000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": 2,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "high",
+      "source_msg_ids": [
+        "msg-0002",
+        "msg-0003"
+      ],
+      "status": "active",
+      "summary": "A栋3单元有2人被困相关求助，共归并 2 条消息，最近一条时间 03:27:12。",
+      "title": "A栋3单元2人被困求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": "C栋",
+      "category": "water_food_medicine",
+      "cluster_id": "inc_20261222_0002",
+      "confidence": 0.7599999904632568,
+      "first_seen_ts": 1797881112000,
+      "last_seen_ts": 1797881112000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "high",
+      "source_msg_ids": [
+        "msg-0006"
+      ],
+      "status": "active",
+      "summary": "C栋有缺水缺粮缺药相关求助，共归并 1 条消息，最近一条时间 03:25:12。",
+      "title": "C栋缺水缺粮缺药求助",
+      "uncertain": false
+    },
+    {
+      "ai_generated": false,
+      "area": "E栋",
+      "category": "water_food_medicine",
+      "cluster_id": "inc_20261222_0009",
+      "confidence": 0.550000011920929,
+      "first_seen_ts": 1797881952000,
+      "last_seen_ts": 1797881952000,
+      "merged_into": null,
+      "model": "rule-fallback",
+      "needs_human_review": true,
+      "people_count": null,
+      "review_log": [],
+      "review_state": "PENDING",
+      "rule_generated": true,
+      "severity": "medium",
+      "source_msg_ids": [
+        "msg-0016"
+      ],
+      "status": "active",
+      "summary": "E栋有缺水缺粮缺药相关求助，共归并 1 条消息，最近一条时间 03:39:12。",
+      "title": "E栋缺水缺粮缺药求助",
+      "uncertain": false
+    }
+  ],
+  "deduped_count": 17,
+  "device_advices": [
+    {
+      "action": "stop_compute",
+      "node_id": "phone-b",
+      "reason": "「小周的手机」电量 18%，建议停止其算力，保留通信",
+      "rule_id": "battery_compute_le20"
+    },
+    {
+      "action": "stop_compute",
+      "node_id": "tablet-c",
+      "reason": "「李医生的平板」电量 14%，建议停止其算力，保留通信",
+      "rule_id": "battery_compute_le20"
+    },
+    {
+      "action": "throttle",
+      "node_id": "master,tablet-c,lib-pc,edge-1",
+      "reason": "4 台节点温度 ≥ 45°C，建议降低算力负载 / 暂停 AI 一段时间",
+      "rule_id": "thermal_cluster_ge45"
+    },
+    {
+      "action": "throttle",
+      "node_id": "cluster",
+      "reason": "可用算力余量 22% < 30%，建议减少 API 并发或切换更小模型",
+      "rule_id": "compute_headroom_lt30"
+    },
+    {
+      "action": "reserve",
+      "node_id": "phone-d",
+      "reason": "「陈叔的手机」电量 12%，建议保留通信、减少非必要使用",
+      "rule_id": "battery_member_le20"
+    },
+    {
+      "action": "reserve",
+      "node_id": "phone-e",
+      "reason": "「王姐的手机」电量 9%，建议保留通信、减少非必要使用",
+      "rule_id": "battery_member_le20"
+    },
+    {
+      "action": "reserve",
+      "node_id": "phone-f",
+      "reason": "「赵哥的手机」电量 20%，建议保留通信、减少非必要使用",
+      "rule_id": "battery_member_le20"
+    },
+    {
+      "action": "reserve",
+      "node_id": "d-1",
+      "reason": "「D区联络员 1」电量 15%，建议保留通信、减少非必要使用",
+      "rule_id": "battery_member_le20"
+    }
+  ],
+  "generated_ts_ms": 1797882012000,
+  "injection_flagged": [
+    "msg-0013"
+  ],
+  "message_count": 18,
+  "node_count": 15,
+  "online_nodes": 10,
+  "pipeline_note": "未加载模型：规则兜底（规则生成，非AI）",
+  "region_risks": [
+    {
+      "avg_battery": 26.0,
+      "evidence": "在线 2/6，离线占比 67%，平均电量 26%，最近 15 分钟掉线 3 台",
+      "note": "高危（设备失联，不代表人员遇险）",
+      "offline_nodes": 4,
+      "offline_ratio": 0.6666666865348816,
+      "online_nodes": 2,
+      "recently_dropped": 3,
+      "region_label": "A区",
+      "risk_level": "high",
+      "total_nodes": 6
+    },
+    {
+      "avg_battery": 61.33333206176758,
+      "evidence": "在线 3/3，离线占比 0%，平均电量 61%，最近 15 分钟掉线 0 台",
+      "note": "正常",
+      "offline_nodes": 0,
+      "offline_ratio": 0.0,
+      "online_nodes": 3,
+      "recently_dropped": 0,
+      "region_label": "B区",
+      "risk_level": "normal",
+      "total_nodes": 3
+    },
+    {
+      "avg_battery": 81.66666412353516,
+      "evidence": "在线 3/3，离线占比 0%，平均电量 82%，最近 15 分钟掉线 0 台",
+      "note": "正常",
+      "offline_nodes": 0,
+      "offline_ratio": 0.0,
+      "online_nodes": 3,
+      "recently_dropped": 0,
+      "region_label": "C区",
+      "risk_level": "normal",
+      "total_nodes": 3
+    },
+    {
+      "avg_battery": 27.5,
+      "evidence": "在线 1/2，离线占比 50%，平均电量 28%，最近 15 分钟掉线 0 台",
+      "note": "正常",
+      "offline_nodes": 1,
+      "offline_ratio": 0.5,
+      "online_nodes": 1,
+      "recently_dropped": 0,
+      "region_label": "D区",
+      "risk_level": "normal",
+      "total_nodes": 2
+    },
+    {
+      "avg_battery": 86.0,
+      "evidence": "在线 1/1，离线占比 0%，平均电量 86%，最近 15 分钟掉线 0 台",
+      "note": "正常",
+      "offline_nodes": 0,
+      "offline_ratio": 0.0,
+      "online_nodes": 1,
+      "recently_dropped": 0,
+      "region_label": "指挥中心",
+      "risk_level": "normal",
+      "total_nodes": 1
+    }
+  ],
+  "room_count": 5,
+  "rule_generated": true,
+  "rumor_flags": [
+    {
+      "confidence": 0.9200000166893005,
+      "explanation": "疑似不实，请人工核验：无来源的转述（听说 / 转发 / 据说）；含绝对化表述（全部 / 所有 / 100%）；与官方通知 notice-0001 关于「供水」的表述不一致；10 分钟内被复制到 2 个房间",
+      "msg_id": "msg-0010",
+      "signals": [
+        "无来源的转述（听说 / 转发 / 据说）",
+        "含绝对化表述（全部 / 所有 / 100%）",
+        "与官方通知 notice-0001 关于「供水」的表述不一致",
+        "10 分钟内被复制到 2 个房间"
+      ],
+      "status": "pending_review",
+      "suspicious": true
+    },
+    {
+      "confidence": 0.9200000166893005,
+      "explanation": "疑似不实，请人工核验：无来源的转述（听说 / 转发 / 据说）；含绝对化表述（全部 / 所有 / 100%）；与官方通知 notice-0001 关于「供水」的表述不一致；10 分钟内被复制到 2 个房间",
+      "msg_id": "msg-0011",
+      "signals": [
+        "无来源的转述（听说 / 转发 / 据说）",
+        "含绝对化表述（全部 / 所有 / 100%）",
+        "与官方通知 notice-0001 关于「供水」的表述不一致",
+        "10 分钟内被复制到 2 个房间"
+      ],
+      "status": "pending_review",
+      "suspicious": true
+    },
+    {
+      "confidence": 0.6699999570846558,
+      "explanation": "疑似不实，请人工核验：含绝对化表述（全部 / 所有 / 100%）",
+      "msg_id": "msg-0013",
+      "signals": [
+        "含绝对化表述（全部 / 所有 / 100%）"
+      ],
+      "status": "pending_review",
+      "suspicious": false
+    }
+  ],
+  "urgent_alerts": [
+    {
+      "confirmed_by_human": false,
+      "level": "critical",
+      "msg_id": "msg-0005",
+      "reason": "命中高危模式（大出血），规则判定为疑似紧急",
+      "rule_generated": true,
+      "suggested_action": "疑似紧急，请管理员人工确认；确认后可升级为官方通知"
+    },
+    {
+      "confirmed_by_human": false,
+      "level": "critical",
+      "msg_id": "msg-0008",
+      "reason": "命中高危模式（房子、墙体、裂缝、屋顶），规则判定为疑似紧急",
+      "rule_generated": true,
+      "suggested_action": "疑似紧急，请管理员人工确认；确认后可升级为官方通知"
+    },
+    {
+      "confirmed_by_human": false,
+      "level": "critical",
+      "msg_id": "msg-0012",
+      "reason": "SOS 类型消息（规则直接置顶，不依赖模型判定）",
+      "rule_generated": true,
+      "suggested_action": "请管理员立即核实并按预案处理；可一键升级为官方通知"
+    }
+  ],
+  "window_minutes": 30
+}

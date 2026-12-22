@@ -1,0 +1,133 @@
+// 传输与会话管理消息（控制面 / 入网 / 反熵同步）。
+syntax = "proto3";
+
+package resilmesh.v1;
+
+import "resilmesh/v1/common.proto";
+
+// 0x0001 Hello：节点与主控建立会话时交换版本与能力。
+message Hello {
+  uint32 protocol_version = 1;
+  string node_id = 2;
+  string device_name = 3;
+  string app_version = 4;
+  repeated string capabilities = 5; // chat / infer / rpc / compute_contributor ...
+  uint64 sent_at_ms = 6;
+}
+
+// 0x0002 HelloAck。
+message HelloAck {
+  uint32 protocol_version = 1;
+  string node_id = 2;       // 应答方（主控）节点 id
+  uint64 server_time_ms = 3;
+  uint32 session_ttl_s = 4;
+}
+
+// 0x0010 JoinRequest：凭加入令牌申请入网。
+message JoinRequest {
+  string token = 1;          // 一次性 Join Token（短时效）
+  string node_id = 2;
+  bytes device_pubkey = 3;   // Ed25519 公钥
+  string device_name = 4;
+  repeated string capabilities = 5;
+}
+
+// 0x0011 JoinChallenge：主控下发短码 PAKE 挑战。
+message JoinChallenge {
+  string join_session_id = 1;
+  bytes nonce = 2;
+  uint32 attempts_left = 3;
+  uint64 expires_at_ms = 4;
+}
+
+// 0x0012 JoinProof：节点提交短码证明（SCKE）。
+message JoinProof {
+  string join_session_id = 1;
+  bytes client_confirm = 2;
+  bytes client_pubkey = 3;   // X25519 临时公钥
+}
+
+// 0x0013 JoinAccept：入网成功，返回证书与房间封装密钥材料。
+message JoinAccept {
+  bytes certificate = 1;               // Ed25519 签名的设备证书
+  bytes room_key_wrap = 2;             // X25519 封装的房间密钥（按 room_id + epoch 绑定 AAD）
+  string assigned_room_id = 3;
+  uint32 role = 4;                     // MemberRole
+  uint32 permission_bits = 5;
+}
+
+// 0x0014 JoinReject。
+message JoinReject {
+  ErrorCode code = 1;
+  string reason = 2;
+}
+
+// 0x0022 / 0x0023 PauseRpc / ResumeRpc：RPC 闸门通知。
+message RpcGate {
+  bool rpc_allowed = 1;
+  string reason = 2;        // high_priority_backlog / high_latency / low_bandwidth / thermal / memory
+  uint64 until_ms = 3;
+}
+
+// 0x0110 SyncSummary：HLC 分桶摘要，用于快速定位差异。
+message SyncSummary {
+  string room_id = 1;
+  string node_id = 2;
+  uint32 epoch = 3;
+  map<string, bytes> buckets = 4; // 桶键 -> 32 字节摘要（count + xor/哈希）
+  uint32 total_messages = 5;
+}
+
+// 0x0111 SyncRequest：请求指定摘要桶中的消息（或按 HLC 水位增量拉取）。
+message SyncRequest {
+  string room_id = 1;
+  string node_id = 2;
+  repeated string bucket_keys = 3;
+  uint64 since_wall_ms = 4;
+  uint32 since_counter = 5;
+  uint32 max_messages = 6; // 每轮有上限，避免慢链路被大响应拖死
+}
+
+// 0x0112 SyncResponse。
+message SyncResponse {
+  string room_id = 1;
+  string node_id = 2;
+  repeated ChatEnvelope messages = 3;
+  bool more = 4; // 还有未发完的差异
+}
+
+// 聊天正文（ChatEnvelope.payload 解密后的结构）。
+message ChatPayload {
+  string text = 1;
+  uint64 created_at_ms = 2;
+  string reply_to = 3;
+  bool has_location = 4;
+  sint32 lat_e6 = 5; // 纬度 × 1e6，允许负数
+  sint32 lon_e6 = 6; // 经度 × 1e6，允许负数
+  repeated string tags = 7;
+}
+
+// 0x0100 ChatEnvelope：端到端密封后的聊天消息。
+message ChatEnvelope {
+  string room_id = 1;
+  string msg_id = 2;
+  string sender_id = 3;
+  uint32 epoch = 4;          // 房间密钥代际（踢人后轮换）
+  uint32 kind = 5;           // 1 SOS / 2 官方通知 / 3 普通消息 ...
+  uint32 priority = 6;       // Priority
+  uint32 severity = 7;       // 1..4（提示 / 关注 / 紧急 / 危急）
+  uint64 hlc_wall_ms = 8;    // HLC 物理部分
+  uint32 hlc_counter = 9;    // HLC 逻辑计数
+  string hlc_node = 10;      // HLC 节点 id（并发决胜）
+  bytes nonce = 11;          // XChaCha20-Poly1305 24 字节 nonce
+  bytes ciphertext = 12;     // 加密后的 ChatPayload（AAD 绑定 room_id/msg_id/sender/epoch/kind/priority/severity/hlc）
+  bytes signature = 13;      // Ed25519 签名（发送者设备私钥）
+}
+
+// 0x0101 ChatAck：接收确认（发件箱状态机使用）。
+message ChatAck {
+  string room_id = 1;
+  string msg_id = 2;
+  string acked_by = 3;
+  uint64 acked_at_ms = 4;
+}

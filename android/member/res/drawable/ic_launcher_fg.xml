@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 分机到主控与同伴的连线 -->
+    <path android:pathData="M54,62 L54,32 M54,62 L28,46 M54,62 L80,46 M54,62 L34,82 M54,62 L74,82" android:strokeColor="#b3ffffff" android:strokeWidth="3.2" android:strokeLineCap="round"/>
+    <!-- 主控节点（紫） -->
+    <path android:pathData="M54,30 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" android:fillColor="#c0b2ff"/>
+    <path android:pathData="M54,30 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" android:fillColor="#11152e"/>
+    <!-- 同伴节点 -->
+    <path android:pathData="M28,46 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" android:fillColor="#ffffff"/>
+    <path android:pathData="M80,46 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" android:fillColor="#ffffff"/>
+    <path android:pathData="M34,82 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" android:fillColor="#ffffff"/>
+    <path android:pathData="M74,82 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" android:fillColor="#ffffff"/>
+    <!-- 分机中心 -->
+    <path android:pathData="M54,62 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" android:fillColor="#b8ffe3"/>
+    <path android:pathData="M54,62 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" android:fillColor="#0c3a3a"/>
+    <!-- SOS 求救红点 -->
+    <path android:pathData="M84,76 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" android:fillColor="#ff6b7d"/>
+    <path android:pathData="M84,76 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" android:fillColor="#ffffff"/>
+</vector>

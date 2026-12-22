@@ -1,0 +1,13 @@
+/target
+**/*.rs.bk
+.DS_Store
+*.swp
+
+node_modules/
+android/build/
+android/dist/*.idsig
+android/dist/*-v0.2.0.apk
+android/dist/*-v0.3.0.apk
+android/dist/*-v0.4.0.apk
+.agents/
+__pycache__/

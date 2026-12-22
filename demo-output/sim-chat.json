@@ -1,0 +1,280 @@
+{
+  "forged_official_notice": {
+    "code": "0x2005",
+    "code_name": "forged_official_notice",
+    "message": "sender role is not allowed to send official notices",
+    "rejected": true
+  },
+  "idempotent_duplicate_changed": false,
+  "kick_epoch_rotation": {
+    "epoch_after": 2,
+    "epoch_before": 1,
+    "kicked": "tablet-c"
+  },
+  "master_offline": {
+    "ab_sync": {
+      "converged": true,
+      "received": 1,
+      "rounds": 1,
+      "sent": 1
+    },
+    "counts_during_offline": {
+      "master": 5,
+      "phone-a": 7,
+      "phone-b": 7,
+      "tablet-c": 5
+    },
+    "final_counts": {
+      "master": 7,
+      "phone-a": 7,
+      "phone-b": 7,
+      "tablet-c": 7
+    },
+    "master_back_sync": {
+      "converged": true,
+      "received": 2,
+      "rounds": 1,
+      "sent": 0
+    },
+    "master_before": 5,
+    "master_lag_messages": 2
+  },
+  "members": [
+    {
+      "muted": false,
+      "name": "master",
+      "node_id": "master",
+      "role": "Owner"
+    },
+    {
+      "muted": false,
+      "name": "小林",
+      "node_id": "phone-a",
+      "role": "Member"
+    },
+    {
+      "muted": false,
+      "name": "小周",
+      "node_id": "phone-b",
+      "role": "Responder"
+    },
+    {
+      "muted": false,
+      "name": "李医生",
+      "node_id": "tablet-c",
+      "role": "Responder"
+    }
+  ],
+  "mute_and_sos": {
+    "muted_text_error": "0x2003 permission_denied",
+    "sos_msg_id": "m-dd85bd97d84fdb22",
+    "sos_still_allowed": true
+  },
+  "outbox": {
+    "after_all_ack": {
+      "acked_by": [
+        "master",
+        "phone-a",
+        "tablet-c"
+      ],
+      "attempts": 1,
+      "msg_id": "m-44a23e4d0080643b",
+      "next_retry_ms": 1797882110000,
+      "pending_peers": [],
+      "room_id": "hq-001",
+      "state": "acked"
+    },
+    "after_attempt_and_failure": {
+      "acked_by": [],
+      "attempts": 1,
+      "msg_id": "m-44a23e4d0080643b",
+      "next_retry_ms": 1797882110000,
+      "pending_peers": [
+        "master",
+        "phone-a",
+        "tablet-c"
+      ],
+      "room_id": "hq-001",
+      "state": "pending"
+    },
+    "initial": {
+      "acked_by": [],
+      "attempts": 0,
+      "msg_id": "m-44a23e4d0080643b",
+      "next_retry_ms": 1797882107000,
+      "pending_peers": [
+        "master",
+        "phone-a",
+        "tablet-c"
+      ],
+      "room_id": "hq-001",
+      "state": "pending"
+    },
+    "peers": [
+      "master",
+      "phone-a",
+      "tablet-c"
+    ]
+  },
+  "partition_heal": {
+    "a_b_heal": {
+      "converged": true,
+      "received": 2,
+      "rounds": 1,
+      "sent": 2
+    },
+    "b_c_sync": {
+      "converged": true,
+      "received": 1,
+      "rounds": 1,
+      "sent": 1
+    },
+    "converged": true,
+    "counts_after_heal": {
+      "master": 5,
+      "phone-a": 5,
+      "phone-b": 5,
+      "tablet-c": 5
+    },
+    "sos_location": {
+      "label": "A栋3单元",
+      "lat_e6": 23120000,
+      "lon_e6": 113260000
+    },
+    "sos_msg_id": "m-25c519def9f45fb9",
+    "sos_priority": 0
+  },
+  "room_id": "hq-001",
+  "room_name": "总指挥中心",
+  "room_template": "CommandCenter",
+  "scenario": "chat",
+  "sos_guard": {
+    "armed": true,
+    "confirmed": true,
+    "cooldown": "Cooldown { remaining_ms: 9500 }",
+    "too_early": "TooEarly { wait_ms: 1000 }"
+  },
+  "timeline": [
+    {
+      "created_at_ms": 1797882013000,
+      "epoch": 1,
+      "kind": "官方通知",
+      "kind_code": 2,
+      "location": null,
+      "msg_id": "m-9c7951b9834868c4",
+      "priority": 1,
+      "sender_id": "master",
+      "sender_name": "master",
+      "severity": "关注",
+      "text": "官方通知：A区供水尚未恢复，救援力量已进入，请勿听信传言。"
+    },
+    {
+      "created_at_ms": 1797882022000,
+      "epoch": 1,
+      "kind": "普通消息",
+      "kind_code": 0,
+      "location": null,
+      "msg_id": "m-27adbae344aa62c5",
+      "priority": 2,
+      "sender_id": "phone-a",
+      "sender_name": "小林",
+      "severity": "提示",
+      "text": "A栋3单元2人被困，家里缺水"
+    },
+    {
+      "created_at_ms": 1797882024000,
+      "epoch": 1,
+      "kind": "求救 SOS",
+      "kind_code": 1,
+      "location": {
+        "label": "A栋3单元",
+        "lat_e6": 23120000,
+        "lon_e6": 113260000
+      },
+      "msg_id": "m-25c519def9f45fb9",
+      "priority": 0,
+      "sender_id": "phone-a",
+      "sender_name": "小林",
+      "severity": "危急",
+      "text": "救命！我们被困在A栋3单元"
+    },
+    {
+      "created_at_ms": 1797882026000,
+      "epoch": 1,
+      "kind": "普通消息",
+      "kind_code": 0,
+      "location": null,
+      "msg_id": "m-e0b83fc8252b7e0d",
+      "priority": 2,
+      "sender_id": "phone-b",
+      "sender_name": "小周",
+      "severity": "提示",
+      "text": "B栋5单元有人受伤流血"
+    },
+    {
+      "created_at_ms": 1797882028000,
+      "epoch": 1,
+      "kind": "普通消息",
+      "kind_code": 0,
+      "location": null,
+      "msg_id": "m-cf5fc6329c597c5a",
+      "priority": 2,
+      "sender_id": "tablet-c",
+      "sender_name": "李医生",
+      "severity": "提示",
+      "text": "收到，医生马上过去"
+    },
+    {
+      "created_at_ms": 1797882072000,
+      "epoch": 1,
+      "kind": "普通消息",
+      "kind_code": 0,
+      "location": null,
+      "msg_id": "m-9da83c00df9c8d57",
+      "priority": 2,
+      "sender_id": "phone-b",
+      "sender_name": "小周",
+      "severity": "提示",
+      "text": "主控离线期间继续上报：C栋需要药品"
+    },
+    {
+      "created_at_ms": 1797882073000,
+      "epoch": 1,
+      "kind": "普通消息",
+      "kind_code": 0,
+      "location": null,
+      "msg_id": "m-e367afc553e3d8e9",
+      "priority": 2,
+      "sender_id": "phone-a",
+      "sender_name": "小林",
+      "severity": "提示",
+      "text": "收到，已联系物资组"
+    },
+    {
+      "created_at_ms": 1797882094000,
+      "epoch": 1,
+      "kind": "求救 SOS",
+      "kind_code": 1,
+      "location": null,
+      "msg_id": "m-dd85bd97d84fdb22",
+      "priority": 0,
+      "sender_id": "phone-a",
+      "sender_name": "小林",
+      "severity": "危急",
+      "text": "SOS：被禁言成员仍可求救"
+    },
+    {
+      "created_at_ms": 1797882107000,
+      "epoch": 1,
+      "kind": "普通消息",
+      "kind_code": 0,
+      "location": null,
+      "msg_id": "m-44a23e4d0080643b",
+      "priority": 2,
+      "sender_id": "phone-b",
+      "sender_name": "小周",
+      "severity": "提示",
+      "text": "发件箱演示：断网期间消息进入重试队列"
+    }
+  ]
+}

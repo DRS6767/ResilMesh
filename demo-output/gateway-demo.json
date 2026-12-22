@@ -1,0 +1,87 @@
+{
+  "addr": "127.0.0.1:35007",
+  "api_key_preview": "rm_live_0k0w……",
+  "audit": [
+    {
+      "completion_tokens": 0,
+      "endpoint": "/v1/chat/completions",
+      "note": "api_unauthorized",
+      "prompt_tokens": 0,
+      "request_id": "auth-failed",
+      "status_code": 401
+    },
+    {
+      "completion_tokens": 100,
+      "endpoint": "/v1/chat/completions",
+      "note": "mock completion (stream=false)",
+      "prompt_tokens": 22,
+      "request_id": "chatcmpl-rm-000001",
+      "status_code": 200
+    },
+    {
+      "completion_tokens": 97,
+      "endpoint": "/v1/chat/completions",
+      "note": "mock completion (stream=true)",
+      "prompt_tokens": 19,
+      "request_id": "chatcmpl-rm-000002",
+      "status_code": 200
+    }
+  ],
+  "audit_count": 3,
+  "in_flight_after": 0,
+  "key_id_masked": "0k0w…",
+  "requests": [
+    {
+      "name": "GET /healthz",
+      "status": 200
+    },
+    {
+      "error_code": "api_unauthorized",
+      "name": "POST /v1/chat/completions（无 Key）",
+      "status": 401
+    },
+    {
+      "content_preview": "【ResilMesh 离线模拟推理 · resilmesh-mock】已收到：「A栋3单元2人被困，缺水」。当前尚未加载",
+      "id": "chatcmpl-rm-000001",
+      "model": "resilmesh-mock",
+      "name": "POST /v1/chat/completions（非流式）",
+      "object": "chat.completion",
+      "status": 200,
+      "usage": {
+        "completion_tokens": 100,
+        "prompt_tokens": 22,
+        "total_tokens": 122
+      }
+    },
+    {
+      "has_chunk_object": true,
+      "has_done": true,
+      "name": "POST /v1/chat/completions（流式 SSE）",
+      "preview": "data: {\"choices\":[{\"delta\":{\"content\":\"【R\"},\"finish_reason\":null,\"index\":0}],\"created\":1797888283,\"id\":\"chatcmpl-rm-0000",
+      "sse_data_events": 71,
+      "status": 200
+    },
+    {
+      "models": [
+        "resilmesh-qwen3-4b-q4km",
+        "resilmesh-qwen2.5-1.5b-q4km",
+        "resilmesh-mock"
+      ],
+      "name": "GET /v1/models",
+      "status": 200
+    },
+    {
+      "name": "POST /v1/embeddings（预留）",
+      "status": 501
+    }
+  ],
+  "scenario": "gateway",
+  "usage": {
+    "day_start_ms": 1797888283604,
+    "requests_in_window": 2,
+    "tokens_used_today": 197,
+    "total_requests": 2,
+    "total_tokens": 197,
+    "window_start_ms": 1797888283604
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "checks": {
+    "p0_all_sent": true,
+    "p0_delivered_first": true,
+    "p4_never_sent_when_strict": true,
+    "rpc_never_sent_when_paused": true
+  },
+  "chunk_bytes": 4096,
+  "delivery_order": [
+    "P0 求救 SOS",
+    "P1 指挥指令",
+    "P2 聊天（live + sync）",
+    "P3 API 推理",
+    "P4 模型 / RPC 清道夫"
+  ],
+  "duration_ms": 30000,
+  "first_sent_ms": [
+    {
+      "class": 0,
+      "first_sent_ms": 0,
+      "name": "P0 求救 SOS"
+    },
+    {
+      "class": 1,
+      "first_sent_ms": 1,
+      "name": "P1 指挥指令"
+    },
+    {
+      "class": 2,
+      "first_sent_ms": 2,
+      "name": "P2 聊天（live + sync）"
+    },
+    {
+      "class": 3,
+      "first_sent_ms": 4,
+      "name": "P3 API 推理"
+    },
+    {
+      "class": 4,
+      "first_sent_ms": 5,
+      "name": "P4 模型 / RPC 清道夫"
+    }
+  ],
+  "gate_events": [],
+  "link_bps": 1000000.0,
+  "link_label": "1 Mbps",
+  "offered_bytes": [
+    3840,
+    15360,
+    170880,
+    573440,
+    81920
+  ],
+  "offered_packets": [
+    15,
+    30,
+    180,
+    70,
+    20
+  ],
+  "pause_reason": null,
+  "queue_remaining": [
+    0,
+    0,
+    0,
+    22,
+    0
+  ],
+  "rpc_allowed": true,
+  "scenario": "qos",
+  "shares": {
+    "p1": "15%",
+    "p2_live": "12%",
+    "p2_sync": "3%",
+    "p3": "10%",
+    "p4": "70%（仅 P0–P3 全空且 rpc_allowed 时借用）"
+  },
+  "stats": {
+    "dropped_bytes": [
+      0,
+      0,
+      0,
+      0,
+      32768
+    ],
+    "dropped_packets": [
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    "pause_events": 0,
+    "paused_ms": 0,
+    "sent_bytes": [
+      3840,
+      15360,
+      170880,
+      393216,
+      49152
+    ],
+    "sent_packets": [
+      15,
+      30,
+      180,
+      48,
+      12
+    ],
+    "sent_rpc_when_paused": 0,
+    "total_delay_samples": 225
+  },
+  "strict_priority": false
+}

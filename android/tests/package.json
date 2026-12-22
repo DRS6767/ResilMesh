@@ -1,0 +1,12 @@
+{
+  "name": "resilmesh-android-tests",
+  "version": "0.4.1",
+  "private": true,
+  "description": "ResilMesh Android 双包 jsdom 端到端协议测试",
+  "scripts": {
+    "test": "node e2e_protocol.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "clusters": 9,
+  "gateway_audit_count": 3,
+  "gateway_ok_count": 5,
+  "high_risk_regions": 1,
+  "injection_flagged": 1,
+  "messages_after_dedupe": 17,
+  "messages_total": 18,
+  "nodes_online": 10,
+  "nodes_total": 15,
+  "planner_after_loss_tps": 6.4584492399059075,
+  "planner_single_node": false,
+  "planner_speedup": 1.988015308934378,
+  "planner_tps": 10.37225378574458,
+  "qos_1mbps_p0_delay_ms": 0,
+  "qos_low_kbps_p4_sent": 0,
+  "qos_low_kbps_strict": true,
+  "rooms": 5,
+  "rule_generated": true,
+  "rumor_suspicious": 2,
+  "urgent_alerts": 3
+}

@@ -1,0 +1,142 @@
+// ResilMesh 公共类型（参考 schema）。
+// 说明：Rust 参考实现 resilmesh-proto 使用手写 Protobuf 风格线编码（varint / length-delimited），
+// 字段编号与下列定义一一对应；本目录 .proto 用于文档、审阅与后续代码生成（tonic/prost/protoc）。
+syntax = "proto3";
+
+package resilmesh.v1;
+
+// 统一错误码（resilmesh-core::error::Code）。
+enum ErrorCode {
+  ERROR_CODE_OK = 0;
+  // 协议 / 传输 0x1xxx
+  ERROR_CODE_INVALID_FRAME = 0x1001;
+  ERROR_CODE_UNSUPPORTED_VERSION = 0x1002;
+  ERROR_CODE_HANDSHAKE_TIMEOUT = 0x1003;
+  ERROR_CODE_JOIN_TOKEN_EXPIRED = 0x1004;
+  ERROR_CODE_JOIN_TOKEN_USED = 0x1005;
+  ERROR_CODE_SHORT_CODE_INVALID = 0x1006;
+  ERROR_CODE_SHORT_CODE_LOCKED = 0x1007;
+  ERROR_CODE_CERT_INVALID = 0x1008;
+  ERROR_CODE_CERT_REVOKED = 0x1009;
+  ERROR_CODE_NOT_AUTHORIZED = 0x100A;
+  ERROR_CODE_RATE_LIMITED = 0x100B;
+  // 聊天 0x2xxx
+  ERROR_CODE_ROOM_NOT_FOUND = 0x2001;
+  ERROR_CODE_NOT_A_MEMBER = 0x2002;
+  ERROR_CODE_PERMISSION_DENIED = 0x2003;
+  ERROR_CODE_MESSAGE_REJECTED = 0x2004;
+  ERROR_CODE_FORGED_OFFICIAL_NOTICE = 0x2005;
+  // 模型管理 0x3xxx
+  ERROR_CODE_MODEL_NOT_FOUND = 0x3001;
+  ERROR_CODE_MODEL_VERIFY_FAILED = 0x3002;
+  ERROR_CODE_DISK_FULL = 0x3003;
+  ERROR_CODE_OFFLINE_MODE_BLOCKED = 0x3004;
+  ERROR_CODE_LICENSE_NOT_ACCEPTED = 0x3005;
+  // 推理 0x4xxx
+  ERROR_CODE_AI_UNAVAILABLE = 0x4001;
+  ERROR_CODE_INFER_TIMEOUT = 0x4002;
+  ERROR_CODE_INFER_PAUSED = 0x4003;
+  ERROR_CODE_PLAN_UNFEASIBLE = 0x4004;
+  ERROR_CODE_NO_ENGINE = 0x4005;
+  // API 网关 0x5xxx
+  ERROR_CODE_API_UNAUTHENTICATED = 0x5001;
+  ERROR_CODE_API_FORBIDDEN = 0x5002;
+  ERROR_CODE_API_QUOTA_EXCEEDED = 0x5003;
+  ERROR_CODE_API_OVERLOADED = 0x5004;
+  // 内部 0x9xxx
+  ERROR_CODE_INTERNAL = 0x9001;
+}
+
+// 逻辑通道（帧头 channel 字段）。
+enum Channel {
+  CHANNEL_CONTROL = 0; // 控制面：握手、入网、心跳、暂停/恢复 RPC
+  CHANNEL_CHAT = 1;    // 聊天：消息、ACK
+  CHANNEL_SYNC = 2;    // 反熵同步：摘要、请求、响应
+  CHANNEL_INFER = 3;   // 推理：计划、装片、请求、token 流
+  CHANNEL_RPC = 4;     // llama.cpp RPC（P4 清道夫）
+}
+
+// 五级 QoS。
+enum Priority {
+  PRIORITY_P0_SOS = 0;        // 求救：永不限速、永不丢弃
+  PRIORITY_P1_COMMAND = 1;    // 指挥指令 / 官方通知（令牌桶 15%）
+  PRIORITY_P2_CHAT = 2;       // 聊天 live 12% + sync 3%
+  PRIORITY_P3_API = 3;        // API 推理（10%）
+  PRIORITY_P4_BULK = 4;       // 模型 / RPC 清道夫（70%，仅在全空且允许时借用）
+}
+
+// 帧标志位。
+enum FrameFlags {
+  FRAME_FLAGS_NONE = 0;
+  FRAME_FLAGS_ACK_REQ = 0x01;
+  FRAME_FLAGS_E2E = 0x02;
+  FRAME_FLAGS_RESUMABLE = 0x04;
+  FRAME_FLAGS_PAUSE = 0x08;
+  FRAME_FLAGS_FRAGMENT = 0x10;
+}
+
+// 24 字节固定帧头（大端序，header_crc16 覆盖前 22 字节；尾部另有 4 字节 payload_crc32c）。
+message FrameHeader {
+  uint32 version = 1;     // 当前为 1
+  Channel channel = 2;    // 0..4
+  Priority priority = 3;  // 0..4
+  uint32 flags = 4;       // FrameFlags 位或
+  uint32 msg_type = 5;    // 见各消息常量：0x0001 Hello、0x0100 ChatEnvelope ...
+  uint32 stream_id = 6;
+  uint32 seq = 7;
+  uint32 payload_len = 8; // <= MAX_FRAME_PAYLOAD
+  uint32 reserved = 9;
+  uint32 header_crc16 = 10;
+}
+
+// 节点能力与运行状态（对应 NodeStatusMsg，msg_type = 0x0020）。
+message NodeStatus {
+  string node_id = 1;
+  string state = 2;            // online / busy / degraded / offline ...
+  uint32 battery_pct = 3;
+  bool charging = 4;
+  uint32 free_mem_mb = 5;
+  uint32 temp_c = 6;
+  uint32 rtt_ms = 7;
+  bool thermal_throttled = 8;
+  bool compute_opt_in = 9;     // 用户是否同意贡献算力（硬门槛）
+  uint32 seq = 10;
+}
+
+// 成员角色（权限位另见 resilmesh-core::permissions）。
+enum MemberRole {
+  MEMBER_ROLE_MEMBER = 0;
+  MEMBER_ROLE_RESPONDER = 1;
+  MEMBER_ROLE_COMMANDER = 2;
+  MEMBER_ROLE_ADMIN = 3;
+  MEMBER_ROLE_OWNER = 4;
+}
+
+// 消息类型常量（方便跨语言引用；wire 上仍为 uint32 msg_type）。
+enum MessageType {
+  MESSAGE_TYPE_HELLO = 0x0001;
+  MESSAGE_TYPE_HELLO_ACK = 0x0002;
+  MESSAGE_TYPE_JOIN_REQUEST = 0x0010;
+  MESSAGE_TYPE_JOIN_CHALLENGE = 0x0011;
+  MESSAGE_TYPE_JOIN_PROOF = 0x0012;
+  MESSAGE_TYPE_JOIN_ACCEPT = 0x0013;
+  MESSAGE_TYPE_JOIN_REJECT = 0x0014;
+  MESSAGE_TYPE_NODE_STATUS = 0x0020;
+  MESSAGE_TYPE_HEARTBEAT = 0x0021;
+  MESSAGE_TYPE_PAUSE_RPC = 0x0022;
+  MESSAGE_TYPE_RESUME_RPC = 0x0023;
+  MESSAGE_TYPE_CHAT_ENVELOPE = 0x0100;
+  MESSAGE_TYPE_CHAT_ACK = 0x0101;
+  MESSAGE_TYPE_SYNC_SUMMARY = 0x0110;
+  MESSAGE_TYPE_SYNC_REQUEST = 0x0111;
+  MESSAGE_TYPE_SYNC_RESPONSE = 0x0112;
+  MESSAGE_TYPE_PLAN_PROPOSE = 0x0200;
+  MESSAGE_TYPE_STAGE_PLAN = 0x0201;
+  MESSAGE_TYPE_SHARD_LOAD = 0x0202;
+  MESSAGE_TYPE_INFER_REQUEST = 0x0210;
+  MESSAGE_TYPE_INFER_TOKEN = 0x0211;
+  MESSAGE_TYPE_INFER_DONE = 0x0212;
+  MESSAGE_TYPE_INFER_ERROR = 0x0213;
+  MESSAGE_TYPE_RPC_FRAME = 0x0220;
+  MESSAGE_TYPE_RPC_CREDIT = 0x0221;
+}

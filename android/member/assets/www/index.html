@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="icon" href="data:,">
+<title>ResilMesh 分机</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f2f7; --nav-bg:#ffffff; --card:#ffffff; --card-2:#f2f2f7; --field:#f2f2f7;
+  --label:#000000; --label-2:#3c3c43; --muted:#5c5c61; --placeholder:#66666b;
+  --stroke:rgba(60,60,67,.16); --stroke2:rgba(60,60,67,.26);
+  --fill:rgba(120,120,128,.14); --fill-strong:rgba(120,120,128,.24);
+  --accent:#007aff; --accent-fill:#0071ec; --accent-fill-active:#0061c9; --accent-text:#0062ce; --accent-tint:#e8f2ff;
+  --green:#1c7b36; --green-fill:#1c7b36; --green-tint:#e8f5ec;
+  --red:#c40012; --red-fill:#d70015; --red-fill-active:#b30011; --red-tint:#ffeceb;
+  --amber:#854e00; --amber-fill:#854e00; --amber-tint:#fff3df;
+  --blue:#005ec7; --blue-tint:#e8f2ff;
+  --violet:#4b3fae; --violet-fill:#4b3fae; --violet-tint:#efedff;
+  --cyan:#006673; --cyan-tint:#e5f5f8;
+  --bubble-them:#e9e9eb; --bubble-them-text:#000000;
+  --track:#e5e5ea;
+  --font:-apple-system,BlinkMacSystemFont,'HarmonyOS Sans SC','MiSans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#000000; --nav-bg:#0b0b0c; --card:#1c1c1e; --card-2:#2c2c2e; --field:#2c2c2e;
+    --label:#ffffff; --label-2:#d1d1d6; --muted:#a6a6ad; --placeholder:#9a9aa1;
+    --stroke:rgba(84,84,88,.65); --stroke2:rgba(120,120,128,.55);
+    --fill:rgba(120,120,128,.24); --fill-strong:rgba(120,120,128,.36);
+    --accent:#0a84ff; --accent-fill:#0974df; --accent-fill-active:#0867c6; --accent-text:#64b2ff; --accent-tint:#15283b;
+    --green:#4cd964; --green-fill:#23863c; --green-tint:#162d1d;
+    --red:#ff6961; --red-fill:#c4372f; --red-fill-active:#a62c26; --red-tint:#341b1b;
+    --amber:#ffb340; --amber-fill:#8a5100; --amber-tint:#352818;
+    --blue:#64d2ff; --blue-tint:#15283b;
+    --violet:#c3a6ff; --violet-fill:#5847bf; --violet-tint:#262043;
+    --cyan:#6bd9e6; --cyan-tint:#142c31;
+    --bubble-them:#2c2c2e; --bubble-them-text:#ffffff;
+    --track:#2c2c2e;
+  }
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--label);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea{font-family:inherit;color:inherit;font-size:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,.tab:focus-visible,.filter-chip:focus-visible,.loc-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::-webkit-scrollbar{width:0;height:0}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;min-height:56px;background:var(--nav-bg);border-bottom:1px solid var(--stroke);flex:none;position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--logo-bg,var(--accent-fill))}
+.logo svg{width:22px;height:22px}
+.brand-name{font-size:17px;font-weight:600;line-height:1.25;letter-spacing:-.1px}
+.brand-sub{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right{display:flex;align-items:center;gap:6px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--fill);color:var(--label-2);white-space:nowrap;line-height:1.3}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.pill.ok{color:var(--green);background:var(--green-tint)}
+.pill.bad{color:var(--red);background:var(--red-tint)}
+.pill.warn{color:var(--amber);background:var(--amber-tint)}
+.pill.violet{color:var(--violet);background:var(--violet-tint)}
+.pill.bad .dot{background:var(--red)}
+.pill.warn .dot,.pill .dot.warn{background:var(--amber)}
+.pill.violet .dot,.pill .dot.violet{background:var(--violet)}
+
+.banner{flex:none;align-items:center;gap:8px;padding:10px 16px;font-size:13px;line-height:1.45;border-bottom:1px solid var(--stroke);background:var(--card-2);color:var(--label)}
+.banner.ok,.banner.green{background:var(--green-tint)}
+.banner.warn,.banner.violet{background:var(--amber-tint)}
+.banner.bad,.banner.red{background:var(--red-tint)}
+.banner b{font-weight:600}
+.banner .grow{flex:1;min-width:0}
+
+.view{flex:1;min-height:0;overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.view.view-chat{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px;gap:10px}
+
+.tabbar{flex:none;display:flex;background:var(--nav-bg);border-top:1px solid var(--stroke);padding:4px 4px calc(4px + env(safe-area-inset-bottom));position:relative;z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 0 2px;color:var(--muted);font-size:11px;font-weight:500;position:relative;transition:color .15s ease}
+.tab .ico{width:48px;height:28px;display:grid;place-items:center;border-radius:9px;transition:background-color .15s ease}
+.tab svg{width:21px;height:21px}
+.tab.active{color:var(--accent-text);font-weight:600}
+.tab.active .ico{background:var(--accent-tint)}
+.tab .badge{position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--red-fill);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1;border:2px solid var(--nav-bg)}
+.tab .badge.amber{background:var(--amber-fill);color:#fff}
+.tab .badge.green{background:var(--green-fill);color:#fff}
+
+.card{border-radius:18px;padding:16px;background:var(--card);border:none;margin-bottom:12px}
+.card.flat{background:transparent;box-shadow:inset 0 0 0 1px var(--stroke)}
+.card.red{background:var(--red-tint)}
+.card.amber{background:var(--amber-tint)}
+.card.violet{background:var(--violet-tint)}
+.card.green{background:var(--green-tint)}
+.eyebrow{font-family:var(--font);font-size:11px;letter-spacing:.5px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.card.violet .eyebrow{color:var(--violet)}
+.card.red .eyebrow,.card.amber .eyebrow,.card.green .eyebrow{color:var(--muted)}
+.h2{font-size:17px;font-weight:600;letter-spacing:-.1px;line-height:1.3}
+.sub{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.sec{margin:20px 2px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.sec:first-child{margin-top:2px}
+.row{display:flex;align-items:center;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.mono{font-family:var(--mono);font-size:.92em}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.hr{height:1px;background:var(--stroke);margin:12px 0}
+.hint{font-size:12px;color:var(--muted);line-height:1.55}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--fill);color:var(--label-2);white-space:nowrap;line-height:1.45}
+.chip.red{color:var(--red);background:var(--red-tint)}
+.chip.amber{color:var(--amber);background:var(--amber-tint)}
+.chip.green{color:var(--green);background:var(--green-tint)}
+.chip.blue{color:var(--blue);background:var(--blue-tint)}
+.chip.violet{color:var(--violet);background:var(--violet-tint)}
+.chip.cyan{color:var(--cyan);background:var(--cyan-tint)}
+.card.red .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]),
+.card.amber .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]),
+.card.green .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]),
+.card.violet .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]){background:var(--card);color:var(--label-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--fill);color:var(--label);font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;transition:background-color .15s ease,opacity .15s ease}
+.btn:active{background:var(--fill-strong)}
+.btn.primary{background:var(--accent-fill);color:#fff}
+.btn.primary:active{background:var(--accent-fill-active)}
+.btn.green{background:var(--green-fill);color:#fff}
+.btn.danger{background:var(--red-fill);color:#fff}
+.btn.danger:active{background:var(--red-fill-active)}
+.btn.blue{background:var(--blue-tint);color:var(--blue)}
+.btn.sm{padding:0 13px;font-size:13px;border-radius:11px}
+.btn.xs{padding:0 12px;font-size:13px;border-radius:11px}
+.btn.block{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn:disabled{opacity:.42;cursor:default}
+
+.input{width:100%;min-width:0;min-height:44px;background:var(--field);border:none;border-radius:12px;padding:10px 12px;font-size:16px;color:var(--label);outline:none;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s ease}
+.input::placeholder{color:var(--placeholder);opacity:1}
+.input:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.input:disabled{opacity:.45}
+
+.kv{display:grid;grid-template-columns:88px 1fr;gap:9px 12px;font-size:13px}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{color:var(--label-2);font-size:13px;word-break:break-word;text-align:left;line-height:1.55}
+.list-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card-2);margin-top:8px;font-size:13px;color:var(--label-2);line-height:1.55}
+.list-item:first-child{margin-top:0}
+.list-item .num{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--accent-tint);color:var(--accent-text);margin-top:1px}
+.list-item code,.guide code{font-family:var(--mono);font-size:12px;background:var(--fill);padding:1px 5px;border-radius:5px;color:var(--label-2)}
+.guide{font-size:13px;color:var(--label-2);line-height:1.7}
+.guide b{color:var(--label);font-weight:600}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 10px;line-height:1.65}
+.empty b{display:block;color:var(--label);font-size:15px;font-weight:600;margin-bottom:4px}
+
+/* 聊天与频道 */
+.chat-top{flex:none;padding:14px 16px;border-radius:18px;background:var(--card);display:flex;align-items:center;gap:10px}
+.chat-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 1px;overscroll-behavior:contain}
+.chat-body > :first-child{margin-top:auto}
+.bubble{max-width:86%;padding:10px 12px 9px;border-radius:17px;font-size:15px;line-height:1.45;word-break:break-word;position:relative}
+.bubble.them{align-self:flex-start;background:var(--bubble-them);color:var(--bubble-them-text);border-bottom-left-radius:5px}
+.bubble.me{align-self:flex-end;background:var(--accent-fill);color:#fff;border-bottom-right-radius:5px}
+.bubble.official{align-self:stretch;max-width:100%;background:var(--card);box-shadow:inset 3px 0 0 var(--blue);border-radius:14px;padding:11px 13px}
+.bubble.sos{align-self:stretch;max-width:100%;background:var(--red-tint);border-radius:14px;padding:11px 13px}
+.b-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;margin-bottom:3px}
+.b-name{font-weight:600;font-size:12.5px}
+.b-me{font-size:11px;font-weight:600}
+.b-time{font-size:11px;margin-left:auto;color:var(--muted)}
+.bubble.me .b-time,.bubble.me .b-me{color:#fff}
+.bubble.them .b-top{color:var(--muted)}
+.b-foot{font-size:12px;color:var(--muted);margin-top:5px}
+.bubble.sos .b-time,.bubble.sos .b-me{color:var(--muted)}
+.b-pending{font-size:12px;margin-top:6px;padding-top:6px;border-top:1px solid var(--stroke);color:var(--amber);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.b-pending.bad{color:var(--red)}
+.b-pending .retry,.retry{min-height:44px;padding:0 12px;border-radius:11px;background:var(--fill);font-size:13px;font-weight:600;color:var(--label)}
+.sys{align-self:center;font-size:12px;color:var(--muted);background:transparent;padding:3px 10px;text-align:center;max-width:92%;line-height:1.5}
+.composer{flex:none;padding:10px;border-radius:18px;background:var(--card);border:none}
+.composer-row{display:flex;gap:8px;align-items:center}
+.composer-row .btn{flex:none;padding-left:18px;padding-right:18px}
+.composer-opts{display:flex;align-items:center;gap:8px;padding:0 2px 8px;flex-wrap:wrap}
+.composer-hint{padding:0 3px 8px;font-size:12px;color:var(--muted);line-height:1.5}
+.composer-hint.warn{color:var(--amber)}
+.composer-hint.bad{color:var(--red)}
+.world-bar{display:flex;flex-wrap:wrap;gap:8px;padding:2px 1px 0;flex:none}
+.world-presence{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 0;flex:none}
+.filter-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px;margin:0 -1px;flex:none}
+.filter-chip{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:22px;font-size:13px;font-weight:500;color:var(--label-2);background:var(--fill);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.filter-chip.active{background:var(--accent-fill);color:#fff;font-weight:600}
+.seg{display:inline-flex;padding:2px;border-radius:11px;background:var(--fill);gap:2px}
+.seg button{min-height:44px;padding:0 12px;border-radius:9px;font-size:13px;color:var(--label-2);font-weight:500;white-space:nowrap}
+.seg button.active{background:var(--card);color:var(--label);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* 弹层与提示 */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:16px}
+.mask.show{display:flex}
+.sheet{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;border-radius:20px;padding:18px;background:var(--card);border:none;color:var(--label)}
+.sheet-title{font-size:19px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:8px;line-height:1.3}
+.sheet-sub{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;padding:11px 16px;border-radius:13px;background:var(--label);color:var(--bg);font-size:13px;font-weight:500;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s ease;max-width:86vw;text-align:center;line-height:1.4}
+.toast.show{opacity:1;visibility:visible}
+
+/* 世界频道在线条 */
+.world-bar > *,.world-presence > *{flex:none;max-width:none}
+.chips .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.world-bar::-webkit-scrollbar,.world-presence::-webkit-scrollbar,.filter-bar::-webkit-scrollbar{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+@media (prefers-contrast:more){
+  :root{--stroke:var(--label-2)}
+  .card.flat{box-shadow:inset 0 0 0 2px var(--label-2)}
+}
+
+/* member */
+:root{--logo-bg:#23863c}
+.banner{display:flex}
+.banner .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.banner.ok .pulse{background:var(--green)}
+.banner.warn .pulse{background:var(--amber)}
+.banner.bad .pulse{background:var(--red)}
+.tab[data-tab="sos"].active{color:var(--red)}
+.tab[data-tab="sos"].active .ico{background:var(--red-tint)}
+
+/* 紧急求救 */
+.sos-stage{display:flex;flex-direction:column;align-items:center;padding:16px 8px 14px}
+.sos-ring{--p:0;width:200px;height:200px;border-radius:50%;padding:10px;background:conic-gradient(var(--red-fill) calc(var(--p)*1%),var(--track) 0);position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.sos-btn{width:100%;height:100%;border-radius:50%;background:var(--red-fill);border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;text-align:center;padding:12px}
+.sos-ring.holding .sos-btn{background:var(--red-fill-active)}
+.sos-btn .big{font-size:44px;font-weight:700;letter-spacing:2px;line-height:1.05;color:inherit}
+.sos-btn .lbl{font-size:14px;font-weight:600;color:inherit;margin-top:5px}
+.sos-btn .sub2{font-size:11px;font-weight:500;color:inherit;margin-top:2px}
+.sos-ring.cool{background:var(--track)}
+.sos-ring.cool .sos-btn{background:var(--card-2);color:var(--label)}
+.loc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.loc-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:22px;font-size:13px;color:var(--label-2);background:var(--fill);transition:background-color .15s ease,color .15s ease}
+.loc-chip.active{background:var(--red-tint);color:var(--red);font-weight:600}
+.sos-hist{padding:12px;border-radius:14px;background:var(--card);margin-top:8px}
+.sos-hist:first-child{margin-top:0}
+.sos-hist.confirmed{background:var(--green-tint)}
+.sos-hist-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.4}
+.sos-hist-text{font-size:13px;color:var(--label-2);margin-top:6px;line-height:1.55;word-break:break-word}
+.sos-hist-meta{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.55}
+
+/* 设备 */
+.devgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.devbox{border-radius:12px;padding:11px 12px;background:var(--card-2)}
+.card.green .devbox,.card.red .devbox,.card.amber .devbox{background:var(--card)}
+.devbox .k{font-size:12px;color:var(--muted);line-height:1.35}
+.devbox .v{font-size:18px;font-weight:700;margin-top:3px;line-height:1.3;color:var(--label)}
+.devbox .v small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}
+.big-batt{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.big-batt .num{font-size:40px;font-weight:700;letter-spacing:-1px;line-height:1;color:var(--label)}
+.big-batt .unit{font-size:13px;color:var(--muted);padding-bottom:5px}
+.bar{height:8px;border-radius:8px;background:var(--fill);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--green-fill)}
+.bar.low i{background:var(--red-fill)}
+.bar.mid i{background:var(--amber-fill)}
+
+/* 开关（44px 触控区，30px 轨道） */
+.switch{width:56px;height:44px;border-radius:0;background:transparent;position:relative;flex:none;padding:0}
+.switch::before{content:'';position:absolute;left:2px;right:2px;top:7px;height:30px;border-radius:999px;background:var(--fill-strong);transition:background-color .18s ease}
+.switch i{position:absolute;top:10px;left:5px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .18s ease;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch.on::before{background:var(--green-fill)}
+.switch.on i{left:27px}
+
+@media (max-width:360px){
+  .view{padding-left:12px;padding-right:12px}
+  .top{padding-left:12px;padding-right:12px}
+  .sos-ring{width:184px;height:184px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6.5v5.2c0 4.6 3.2 7.9 8 9.3 4.8-1.4 8-4.7 8-9.3V6.5L12 3z"/><path d="M12 8.4v3.8M12 15.3v.2"/></svg></div>
+      <div style="min-width:0">
+        <div class="brand-name">ResilMesh 分机</div>
+        <div class="brand-sub" id="brandSub">分机</div>
+      </div>
+    </div>
+    <div class="top-right"><span class="pill violet" id="netPill"><span class="dot violet"></span>搜索中</span></div>
+  </header>
+  <div class="banner" id="banner"></div>
+  <main class="view" id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+(function(){
+const VERSION = '0.4.1';
+const PORT = 47820;
+const MESH_PORT = 47900;
+const RELAY_MAX_HOPS = 4;
+const STORE_KEY = 'rm_member_v040';
+const NB = (typeof window !== 'undefined' && window.NativeBridge) ? window.NativeBridge : null;
+const LOCATIONS = ['A栋3单元','B栋5单元','C栋','D栋2单元','E栋','不提供位置'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pad(n){ return n<10?'0'+n:''+n; }
+function uid(p){ return p + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random()*46656).toString(36); }
+function fmtTime(ts){ const d = new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+function relTime(ts){ if (!ts) return '—'; const s = Math.max(0, Math.floor((Date.now()-ts)/1000)); if (s<5) return '刚刚'; if (s<60) return s+' 秒前'; if (s<3600) return Math.floor(s/60)+' 分钟前'; return fmtTime(ts); }
+function sanitize(x, max){ return String(x==null?'':x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0, max||300); }
+function randHex(n){ let s=''; for (let i=0;i<n;i++) s += '0123456789abcdef'[Math.floor(Math.random()*16)]; return s; }
+function onVisibleInterval(fn, ms){ return setInterval(() => { if (!document.hidden) fn(); }, ms); }
+function syncSystemBars(){
+  try {
+    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    if (window.NativeUi && window.NativeUi.setSystemBars) window.NativeUi.setSystemBars(dark ? 'dark' : 'light');
+  } catch(e){}
+}
+if (window.matchMedia) {
+  const _mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (_mq.addEventListener) _mq.addEventListener('change', syncSystemBars);
+  else if (_mq.addListener) _mq.addListener(syncSystemBars);
+}
+window.__syncSystemBars = syncSystemBars;
+
+function toast(msg){ const el = $('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'), 1900); }
+function vibrate(ms){ try { if (NB && NB.cmd) NB.cmd(JSON.stringify({cmd:'vibrate', ms:ms||30})); else if (navigator.vibrate) navigator.vibrate(ms||30); } catch(e){} }
+
+/* ---------- 本地状态 ---------- */
+const UI = { tab:'world', worldSeg:'world', worldDraft:'', worldUnread:0, chatDraft:'', loc:'', note:'', draftName:'', draftIp:'', maskOpen:false };
+const TIMERS = {};
+const HOLD = { active:false, start:0, raf:0, fired:false };
+let NATIVE = { mode:'member', localIps:[], port:0, udpReady:false, udpError:'', meshReady:false, meshError:'', meshPort:0, model:'', manufacturer:'', android:'', sdkInt:0, batteryPct:null, charging:false, tempC:null };
+let NET = { phase:'searching', masterIp:'', masterPort:0, lastRecv:0, rejectReason:'', kickedReason:'', rttMs:null, discoverCount:0, hbCount:0, worldOk:false, relayId:'', relayIp:'', relayName:'', hops:0, relayCandidate:null, searchSince:0 };
+let S = loadState();
+
+function newState(){
+  const hex = randHex(4);
+  return {
+    nodeId:'phone-' + hex, nodeName:'分机-' + hex.toUpperCase(),
+    manualIp:'', optIn:true, relayEnabled:true, relayOnly:false, demoMode:false, sosCooldownUntil:0,
+    outbox:[], sosHistory:[], pendingTexts:[], messages:[], demoMessages:[],
+    worldMessages:[], worldMembers:[], worldOnline:0, worldTotal:0, worldPending:[],
+    squad:{ id:'', name:'', cap:6, online:0, members:[] }, squadMessages:{},
+    muted:false, epoch:0, roomId:'', roomName:'', masterName:'', members:[],
+    demoSeq:0
+  };
+}
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.nodeId) {
+        const base = newState();
+        const merged = Object.assign(base, s);
+        merged.outbox = merged.outbox || []; merged.sosHistory = merged.sosHistory || [];
+        merged.pendingTexts = merged.pendingTexts || []; merged.messages = merged.messages || []; merged.demoMessages = merged.demoMessages || [];
+        merged.members = merged.members || [];
+        merged.worldMessages = merged.worldMessages || []; merged.worldMembers = merged.worldMembers || []; merged.worldPending = merged.worldPending || [];
+        merged.squad = merged.squad || { id:'', name:'', cap:6, online:0, members:[] };
+        merged.squadMessages = merged.squadMessages || {};
+        merged.pendingTexts.forEach(p => { if (p.status === 'sending') { p.status = 'failed'; p.reason = '应用重启，未确认送达，可点击重发'; } });
+        merged.worldPending.forEach(p => { if (p.status === 'sending') { p.status = 'failed'; p.reason = '应用重启，未确认送达，可点击重发'; } });
+        return merged;
+      }
+    }
+  } catch(e) {}
+  return newState();
+}
+function save(){
+  try {
+    if (S.messages.length > 150) S.messages = S.messages.slice(-150);
+    if (S.demoMessages.length > 100) S.demoMessages = S.demoMessages.slice(-100);
+    if (S.sosHistory.length > 40) S.sosHistory = S.sosHistory.slice(0, 40);
+    if (S.worldMessages.length > 200) S.worldMessages = S.worldMessages.slice(-200);
+    if (S.worldPending.length > 60) S.worldPending = S.worldPending.slice(-60);
+    for (const k in S.squadMessages) { if (Array.isArray(S.squadMessages[k]) && S.squadMessages[k].length > 100) S.squadMessages[k] = S.squadMessages[k].slice(-100); }
+    localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  } catch(e) {}
+}
+
+/* ---------- Native ---------- */
+function refreshInfo(){
+  if (!NB) return;
+  try { const s = NB.info(); if (s) { const o = JSON.parse(s); NATIVE = Object.assign(NATIVE, o); } } catch(e){}
+}
+function nativeSend(obj, ip, port, sock){
+  if (!NB || !NB.cmd) return false;
+  try { NB.cmd(JSON.stringify({cmd:'send', sock: sock || 'room', ip:ip, port:port || (sock === 'mesh' ? MESH_PORT : PORT), data:obj})); return true; } catch(e){ return false; }
+}
+function meshSend(obj, ip, port){ return nativeSend(obj, ip, port || MESH_PORT, 'mesh'); }
+// 经中继接入时：所有原本发往主控的报文改为 r_up 信封，经 mesh 端口交给中继节点转发
+function sendRaw(obj, ip, port){
+  if (!NB || !NB.cmd) return false;
+  if (NET.relayId && NET.masterIp && ip === NET.masterIp) {
+    return meshSend({ t:'r_up', from:S.nodeId, rid:uid('ru'), hop:1, ttl:6, payload:obj }, NET.relayIp, MESH_PORT);
+  }
+  try { NB.cmd(JSON.stringify({cmd:'send', sock:'room', ip:ip, port:port||PORT, data:obj})); return true; } catch(e){ return false; }
+}
+function pollNative(){
+  if (!NB || !NB.poll) return;
+  let raw; try { raw = NB.poll(); } catch(e){ return; }
+  if (!raw) return;
+  let arr; try { arr = JSON.parse(raw); } catch(e){ return; }
+  if (!Array.isArray(arr)) return;
+  for (const ev of arr) {
+    if (ev && ev.ev === 'udp' && ev.data && typeof ev.data === 'object') {
+      try { handlePacket(ev.data, ev.from, ev.port); } catch(e) {}
+    }
+  }
+}
+function snapshot(){
+  refreshInfo();
+  return {
+    node_id:S.nodeId, name:S.nodeName, role:'Member',
+    model:(((NATIVE.manufacturer||'') + ' ' + (NATIVE.model||'')).trim()).slice(0,40),
+    battery:NATIVE.batteryPct, charging:!!NATIVE.charging, temp_c:NATIVE.tempC, opt_in:!!S.optIn
+  };
+}
+function phaseIsLive(){ return NET.phase === 'joined' || NET.phase === 'waiting'; }
+function canChat(){ return !S.demoMode && NET.phase === 'joined' && !S.muted; }
+
+/* ---------- 发现 / 心跳 / 探测 ---------- */
+function discoverTargets(){
+  // 同时发往：受限广播、/24 定向广播（部分路由器会丢弃 255.255.255.255）、手动 IP、127.0.0.1（同机双开回环）
+  const targets = ['255.255.255.255', '127.0.0.1'];
+  const ips = (NATIVE.localIps && NATIVE.localIps.length) ? NATIVE.localIps : [];
+  for (const ip of ips) {
+    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(ip));
+    if (m && m[1] !== '127') { const b = m[1] + '.' + m[2] + '.' + m[3] + '.255'; if (targets.indexOf(b) < 0) targets.push(b); }
+  }
+  const manual = sanitize(S.manualIp, 64);
+  if (manual && targets.indexOf(manual) < 0) targets.push(manual);
+  return targets;
+}
+function sendDiscover(){
+  if (S.demoMode) return;
+  const d = { t:'discover', v:1, node_id:S.nodeId, ts:Date.now() };
+  for (const ip of discoverTargets()) sendRaw(d, ip, PORT);
+  NET.discoverCount++;
+}
+// 已挂中继但未开「仅经中继」时：定期绕过中继直连探测主控；一旦收到直连 master_here 自动回退直连
+function sendDirectDiscover(){
+  if (S.demoMode || S.relayOnly) return;
+  const d = { t:'discover', v:1, node_id:S.nodeId, ts:Date.now() };
+  for (const ip of discoverTargets()) nativeSend(d, ip, PORT, 'room');
+}
+function sendJoin(){
+  if (S.demoMode || !NET.masterIp) return;
+  const p = snapshot();
+  p.t = 'join'; p.v = 1; p.ts = Date.now();
+  sendRaw(p, NET.masterIp, NET.masterPort || PORT);
+}
+function sendHeartbeat(){
+  if (S.demoMode || !NET.masterIp) return;
+  const p = snapshot();
+  p.t = 'hb'; p.ts = Date.now();
+  sendRaw(p, NET.masterIp, NET.masterPort || PORT);
+  NET.hbCount++;
+}
+function sendPing(){
+  if (S.demoMode || !NET.masterIp) return;
+  sendRaw({ t:'ping', ts:Date.now() }, NET.masterIp, NET.masterPort || PORT);
+}
+function resetLinkFields(){
+  if (NET.relayId && NET.relayIp) { try { meshSend({ t:'r_detach', node_id:S.nodeId, ts:Date.now() }, NET.relayIp, MESH_PORT); } catch(e) {} }
+  NET.phase = 'searching'; NET.lastRecv = 0; NET.masterIp = ''; NET.masterPort = 0; NET.rttMs = null;
+  NET.worldOk = false; NET.relayId = ''; NET.relayIp = ''; NET.relayName = ''; NET.hops = 0; NET.relayCandidate = null; NET.relaySince = 0; NET.searchSince = Date.now();
+  S.muted = false;
+  S.worldOnline = 0; S.worldTotal = 0; S.worldMembers = [];
+  S.squad = { id:'', name:'', cap:6, online:0, members:[] };
+  for (const p of S.worldPending) { if (p.status === 'sending') { p.status = 'failed'; p.reason = '连接中断，未确认送达，可点击重发'; clearTimeout(TIMERS['w:' + p.id]); } }
+}
+function startSearch(reason){
+  if (S.demoMode) return;
+  resetLinkFields();
+  if (reason) toast(reason);
+  renderAll(true);
+}
+
+/* ---------- 强制世界频道 · 附近小群 · 多跳中继 ---------- */
+let DOWNSTREAM = {};        // 作为中继时：直连挂在本机的下游设备 node_id -> { node_id, name, ip, port, meshPort, lastSeen }
+let RELAY_SEEN = {};        // 中继转发去重（rid）
+let lastWorldHbAt = 0, lastRelayDiscAt = 0, lastRelayAttachAt = 0, lastRelaySweepAt = 0;
+function relaySeen(key){
+  const now = Date.now();
+  if (RELAY_SEEN[key] && now - RELAY_SEEN[key] < 8000) return true;
+  RELAY_SEEN[key] = now;
+  if (Object.keys(RELAY_SEEN).length > 400) { for (const k in RELAY_SEEN) { if (now - RELAY_SEEN[k] > 8000) delete RELAY_SEEN[k]; } }
+  return false;
+}
+function hopsToMaster(){ return NET.relayId ? Math.max(2, Math.min(RELAY_MAX_HOPS, NET.hops || 2)) : 1; }
+function relayReady(){ return !S.demoMode && !!S.relayEnabled && !!NET.masterIp && (NET.worldOk || NET.phase === 'joined'); }
+function downstreamOnlineCount(){ const now = Date.now(); let n = 0; for (const id in DOWNSTREAM) { if (now - DOWNSTREAM[id].lastSeen < 12000) n++; } return n; }
+function deviceSnap(){
+  refreshInfo();
+  return { node_id:S.nodeId, name:S.nodeName, model:(((NATIVE.manufacturer||'') + ' ' + (NATIVE.model||'')).trim()).slice(0,40), battery:NATIVE.batteryPct, charging:!!NATIVE.charging, temp_c:NATIVE.tempC, opt_in:!!S.optIn };
+}
+function sendWorldJoin(){
+  if (S.demoMode || !NET.masterIp) return;
+  const p = deviceSnap(); p.t = 'world_join'; p.v = 1; p.ts = Date.now();
+  sendRaw(p, NET.masterIp, NET.masterPort || PORT);
+}
+function sendWorldHb(){
+  if (S.demoMode || !NET.masterIp) return;
+  const p = deviceSnap(); p.t = 'world_hb'; p.ts = Date.now();
+  sendRaw(p, NET.masterIp, NET.masterPort || PORT);
+}
+function mergeWorldMessages(list){
+  if (!Array.isArray(list) || !list.length) return false;
+  const map = {};
+  for (const m of S.worldMessages) map[m.id] = m;
+  for (const m of list) { if (m && m.id) map[m.id] = m; }
+  S.worldMessages = Object.keys(map).map(k => map[k]).sort((a,b) => (a.ts||0)-(b.ts||0)).slice(-200);
+  for (let i = S.worldPending.length - 1; i >= 0; i--) { const p = S.worldPending[i]; if (p.scope === 'world' && map[p.id]) { clearTimeout(TIMERS['w:' + p.id]); S.worldPending.splice(i, 1); } }
+  return true;
+}
+function mergeSquadMessages(sid, list){
+  sid = sanitize(sid, 16); if (!sid) return false;
+  const cur = S.squadMessages[sid] || [];
+  const map = {}; for (const m of cur) map[m.id] = m;
+  for (const m of list || []) { if (m && m.id) { if (!m.squad_id) m.squad_id = sid; map[m.id] = m; } }
+  S.squadMessages[sid] = Object.keys(map).map(k => map[k]).sort((a,b) => (a.ts||0)-(b.ts||0)).slice(-100);
+  for (let i = S.worldPending.length - 1; i >= 0; i--) { const p = S.worldPending[i]; if (p.scope === sid && map[p.id]) { clearTimeout(TIMERS['w:' + p.id]); S.worldPending.splice(i, 1); } }
+  return true;
+}
+function worldChanged(){
+  if (S.demoMode) { if (UI.tab === 'world') renderView(); return; }
+  if (UI.tab === 'world') {
+    const ae = document.activeElement;
+    if (ae && ae.id === 'worldInput') refreshWorldBody(true); else renderView();
+  } else renderTabbar();
+}
+function onWorldAck(d){
+  const wasOk = NET.worldOk;
+  const prevSquadId = S.squad && S.squad.id;
+  NET.worldOk = true; NET.lastRecv = Date.now();
+  S.worldOnline = Number(d.online) || 0;
+  S.worldTotal = Number(d.total) || S.worldOnline;
+  if (Array.isArray(d.members)) S.worldMembers = d.members;
+  if (d.squad && typeof d.squad === 'object' && d.squad.id) {
+    S.squad = { id:sanitize(d.squad.id, 16), name:sanitize(d.squad.name, 16) || '小组', cap:Number(d.squad.cap) || 6, online:Number(d.squad.online) || 0, members:Array.isArray(d.squad.members) ? d.squad.members : [] };
+  }
+  const squadChanged = !!(S.squad && S.squad.id && S.squad.id !== prevSquadId);
+  save();
+  if (!wasOk) {
+    toast('已自动加入世界频道 · 附近 ' + S.worldOnline + ' 人在线' + (S.squad && S.squad.id ? ' · 已强制编入附近小群「' + S.squad.name + '」' : '')); vibrate(20);
+    flushWorldPending();
+    renderAll(true);
+  } else {
+    if (squadChanged) toast('已强制编入附近小群「' + S.squad.name + '」· 每组 ' + (S.squad.cap || 6) + ' 人 · 不可退出');
+    flushWorldPending();
+    worldChanged(); updateChrome();
+  }
+}
+function onWorldState(d){
+  S.worldOnline = Number(d.online) || 0;
+  S.worldTotal = Number(d.total) || S.worldOnline;
+  if (Array.isArray(d.members)) S.worldMembers = d.members;
+  save();
+  if (UI.tab === 'world') { const ae = document.activeElement; if (ae && ae.id === 'worldInput') { /* 保持输入，仅更新页头 */ } else renderView(); }
+  else renderTabbar();
+}
+function onWorldMsg(m){
+  if (!m || !m.id) return;
+  mergeWorldMessages([m]); save();
+  if (S.demoMode) { if (UI.tab === 'world') renderView(); return; }
+  if (UI.tab === 'world') {
+    if (UI.worldSeg === 'world') { const ae = document.activeElement; if (ae && ae.id === 'worldInput') refreshWorldBody(true); else renderView(); }
+  } else if (m.sender_id !== S.nodeId) { UI.worldUnread = (UI.worldUnread || 0) + 1; renderTabbar(); }
+}
+function onSquadMsg(m){
+  if (!m || !m.id) return;
+  const sid = sanitize(m.squad_id || (S.squad && S.squad.id) || '', 16); if (!sid) return;
+  mergeSquadMessages(sid, [m]); save();
+  if (S.demoMode) { if (UI.tab === 'world') renderView(); return; }
+  const mineSquad = S.squad && sid === S.squad.id;
+  if (UI.tab === 'world') {
+    if (UI.worldSeg === 'squad' && mineSquad) { const ae = document.activeElement; if (ae && ae.id === 'worldInput') refreshWorldBody(true); else renderView(); }
+    else if (m.sender_id !== S.nodeId) { UI.worldUnread = (UI.worldUnread || 0) + 1; renderTabbar(); }
+  } else if (m.sender_id !== S.nodeId) { UI.worldUnread = (UI.worldUnread || 0) + 1; renderTabbar(); }
+}
+function onWorldReject(d){
+  const id = sanitize(d.msg_id, 64);
+  const p = S.worldPending.find(x => x.id === id);
+  const reason = sanitize(d.reason, 90) || '世界频道消息被拒绝';
+  if (p) { p.status = 'failed'; p.reason = reason; clearTimeout(TIMERS['w:' + p.id]); }
+  toast(reason); save(); worldChanged();
+}
+function flushWorldPending(){
+  if (S.demoMode) return;
+  for (const p of S.worldPending) { if (p.status === 'pending') transmitWorldPending(p); }
+  save();
+}
+function transmitWorldPending(p){
+  if (S.demoMode) { demoWorldFlow(p); return; }
+  p.attempts = (p.attempts || 0) + 1; p.ts = Date.now(); save();
+  if (!NET.worldOk || !NET.masterIp) { p.status = 'pending'; p.reason = '尚未接入世界频道，接入后自动发送'; save(); return; }
+  const sqId = S.squad && S.squad.id ? S.squad.id : '';
+  if (p.scope !== 'world' && p.scope !== sqId) { p.status = 'failed'; p.reason = '已不在该附近小群，无法发送'; save(); return; }
+  p.status = 'sending'; delete p.reason; save();
+  const ok = p.scope === 'world'
+    ? sendRaw({ t:'world_chat', node_id:S.nodeId, name:S.nodeName, msg_id:p.id, text:p.text, ts:p.ts }, NET.masterIp, NET.masterPort || PORT)
+    : sendRaw({ t:'squad_chat', node_id:S.nodeId, name:S.nodeName, msg_id:p.id, squad_id:p.scope, text:p.text, ts:p.ts }, NET.masterIp, NET.masterPort || PORT);
+  if (!ok) { p.status = 'failed'; p.reason = '本机 UDP 未就绪'; save(); return; }
+  clearTimeout(TIMERS['w:' + p.id]);
+  TIMERS['w:' + p.id] = setTimeout(() => {
+    if (p.status === 'sending') { p.status = 'failed'; p.reason = '未收到世界频道确认，可点击重发'; save(); worldChanged(); }
+  }, 6500);
+}
+function worldUnreadClear(){ if (UI.worldUnread) { UI.worldUnread = 0; } }
+function sendWorldText(){
+  const input = $('worldInput');
+  const text = sanitize(input ? input.value : UI.worldDraft, 500);
+  if (!text) { toast('请输入消息内容'); return; }
+  const squadOk = S.squad && S.squad.id;
+  const scope = (UI.worldSeg === 'squad' && squadOk) ? S.squad.id : 'world';
+  const p = { id:uid('w'), text:text, ts:Date.now(), scope:scope, status:'sending', attempts:0 };
+  S.worldPending.push(p);
+  UI.worldDraft = ''; if (input) input.value = '';
+  save(); refreshWorldBody(true);
+  transmitWorldPending(p);
+  refreshWorldBody(true);
+}
+function retryWorldPending(id){
+  const p = S.worldPending.find(x => x.id === id); if (!p) return;
+  transmitWorldPending(p);
+  messageChangedWorld();
+}
+function messageChangedWorld(){ if (UI.tab === 'world') refreshWorldBody(true); renderTabbar(); }
+function demoWorldFlow(p){
+  p.status = 'sending'; save(); refreshWorldBody(true);
+  TIMERS['w:' + p.id] = setTimeout(() => {
+    const i = S.worldPending.findIndex(x => x.id === p.id); if (i >= 0) S.worldPending.splice(i, 1);
+    if (p.scope === 'world') {
+      if (!S.worldMessages.some(m => m.id === p.id)) S.worldMessages.push({ id:p.id, world_id:'world', kind:'text', sender_id:S.nodeId, sender_name:S.nodeName, text:p.text, ts:p.ts, hops:1, status:'sent' });
+      S.worldMessages.sort((a,b) => (a.ts||0)-(b.ts||0));
+    } else {
+      const sid = (S.squad && S.squad.id) || 'demo';
+      (S.squadMessages[sid] = S.squadMessages[sid] || []).push({ id:p.id, squad_id:sid, kind:'text', sender_id:S.nodeId, sender_name:S.nodeName, text:p.text, ts:p.ts, hops:1, status:'sent' });
+    }
+    save(); if (UI.tab === 'world') renderView();
+    TIMERS['w-reply:' + p.id] = setTimeout(() => {
+      const reply = DEMO_REPLIES[S.demoSeq % DEMO_REPLIES.length]; S.demoSeq++;
+      const who = ['附近用户·A1','附近用户·C3','附近用户·B2','附近用户·D1'][S.demoSeq % 4];
+      if (p.scope === 'world') {
+        S.worldMessages.push({ id:uid('wr'), world_id:'world', kind:'text', sender_id:'demo-peer', sender_name:who, text:reply, ts:Date.now(), hops:1, status:'sent' });
+        S.worldMessages.sort((a,b) => (a.ts||0)-(b.ts||0));
+      } else {
+        const sid = (S.squad && S.squad.id) || 'demo';
+        (S.squadMessages[sid] = S.squadMessages[sid] || []).push({ id:uid('sr'), squad_id:sid, kind:'text', sender_id:'demo-peer', sender_name:who, text:reply, ts:Date.now(), hops:1, status:'sent' });
+      }
+      save(); if (UI.tab === 'world') renderView();
+    }, 1300);
+  }, 420);
+}
+
+/* ---------- 多跳中继（设备 ↔ 设备，UDP 47900） ---------- */
+function relayDiscoverTargets(){
+  const targets = ['255.255.255.255', '127.0.0.1'];
+  const ips = (NATIVE.localIps && NATIVE.localIps.length) ? NATIVE.localIps : [];
+  for (const ip of ips) {
+    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(ip));
+    if (m && m[1] !== '127') { const b = m[1] + '.' + m[2] + '.' + m[3] + '.255'; if (targets.indexOf(b) < 0) targets.push(b); }
+  }
+  const manual = sanitize(S.manualIp, 64);
+  if (manual && targets.indexOf(manual) < 0) targets.push(manual);
+  return targets;
+}
+function sendRelayDiscover(){
+  if (S.demoMode || NET.relayId || NET.relayCandidate || NET.phase !== 'searching') return;
+  if (NB && !NATIVE.meshReady) return; // 原生中继端口未就绪时不发
+  const d = { t:'r_disc', v:1, node_id:S.nodeId, name:S.nodeName, ts:Date.now() };
+  for (const ip of relayDiscoverTargets()) meshSend(d, ip, MESH_PORT);
+}
+function sendRelayAttach(c){
+  lastRelayAttachAt = Date.now();
+  meshSend({ t:'r_attach', node_id:S.nodeId, name:S.nodeName, relay_id:c.node_id, room_port:NATIVE.port || 0, ts:Date.now() }, c.ip, c.port || MESH_PORT);
+}
+function onRelayDiscover(d, from, port){
+  if (S.demoMode || !relayReady()) return;
+  if (!d.node_id || d.node_id === S.nodeId) return;
+  meshSend({ t:'r_offer', node_id:S.nodeId, name:S.nodeName, hops:hopsToMaster(), master_name:S.masterName || '', master_id:'master', ts:Date.now() }, from, port || MESH_PORT);
+}
+function onRelayOffer(d, from, port){
+  if (S.demoMode || NET.relayId || NET.phase !== 'searching') return;
+  if (!d.node_id || d.node_id === S.nodeId) return;
+  // 直连优先：重新搜索的前 1.5 秒只尝试直接发现主控，避免“身边明明能直连却先挂到邻居中继”
+  if (NET.searchSince && Date.now() - NET.searchSince < 1500) return;
+  const hops = Math.max(1, Math.min(RELAY_MAX_HOPS, Number(d.hops) || 1));
+  if (hops >= RELAY_MAX_HOPS) return;
+  const cand = { node_id:sanitize(d.node_id, 32), name:sanitize(d.name, 24) || '中继设备', ip:from, port:port || MESH_PORT, hops:hops + 1, master_name:sanitize(d.master_name, 24) || '', ts:Date.now() };
+  if (NET.relayCandidate) {
+    if (NET.relayCandidate.node_id === cand.node_id) return;
+    if (NET.relayCandidate.hops <= cand.hops) return;
+  }
+  NET.relayCandidate = cand;
+  sendRelayAttach(cand);
+  updateChrome(); renderTabbar();
+}
+function onRelayAttached(d, from, port){
+  // 已挂中继时：上级从中继升为直连后可能重发 r_attached 通知更短跳数，原地刷新即可
+  if (NET.relayId && d.relay_id === NET.relayId) {
+    const nh = Math.max(2, Math.min(RELAY_MAX_HOPS, (Number(d.hops) || 1) + 1));
+    if (nh !== NET.hops) {
+      NET.hops = nh; save();
+      if (UI.tab === 'world' || UI.tab === 'device' || UI.tab === 'settings') renderView(); else updateChrome();
+    }
+    return;
+  }
+  const c = NET.relayCandidate; if (!c || NET.relayId) return;
+  if (d.relay_id && d.relay_id !== c.node_id) return;
+  NET.relayId = c.node_id; NET.relayIp = c.ip; NET.relayName = c.name; NET.hops = c.hops; NET.relayCandidate = null;
+  NET.masterIp = c.ip; NET.masterPort = 0; NET.phase = 'searching'; NET.lastRecv = Date.now(); NET.relaySince = Date.now();
+  sendRaw({ t:'discover', v:1, node_id:S.nodeId, ts:Date.now() }, NET.masterIp, PORT);
+  save(); vibrate(25);
+  toast('已接入中继「' + c.name + '」· ' + c.hops + ' 跳可达主控');
+  renderAll(true);
+}
+function onRelayAttach(d, from, port){
+  if (S.demoMode || !relayReady()) return;
+  const id = sanitize(d.node_id, 32); if (!id || id === S.nodeId) return;
+  const roomPort = Number(d.room_port) || 0; if (!roomPort) return;
+  const had = !!DOWNSTREAM[id];
+  DOWNSTREAM[id] = { node_id:id, name:sanitize(d.name, 24) || '附近设备', ip:from, port:roomPort, meshPort:port || MESH_PORT, lastSeen:Date.now() };
+  meshSend({ t:'r_attached', relay_id:S.nodeId, relay_name:S.nodeName, hops:hopsToMaster(), master_name:S.masterName || '', ts:Date.now() }, from, port || MESH_PORT);
+  if (!had) {
+    toast('「' + DOWNSTREAM[id].name + '」通过你中继接入');
+    if (UI.tab === 'device' || UI.tab === 'settings') renderView(); else updateChrome();
+  }
+}
+function onRelayUp(d, from, port){
+  if (S.demoMode || !relayReady()) return;
+  if (!d.payload || typeof d.payload !== 'object') return;
+  const childId = sanitize(d.from, 32); if (!childId || childId === S.nodeId) return;
+  const rid = sanitize(d.rid, 64); if (rid && relaySeen('u:' + rid)) return;
+  let known = !!DOWNSTREAM[childId];
+  if (!known) { for (const id in DOWNSTREAM) { if (DOWNSTREAM[id].ip === from) { known = true; break; } } }
+  if (!known) return;
+  const now = Date.now();
+  if (DOWNSTREAM[childId]) DOWNSTREAM[childId].lastSeen = now;
+  else { for (const id in DOWNSTREAM) { if (DOWNSTREAM[id].ip === from) { DOWNSTREAM[id].lastSeen = now; break; } } }
+  const hop = Math.min(6, (Number(d.hop) || 1) + 1);
+  const ttl = Math.max(0, (Number(d.ttl) || 6) - 1);
+  if (ttl <= 0) return;
+  const env = { t:'r_up', from:childId, relay_id:S.nodeId, rid:rid || uid('ru'), hop:hop, ttl:ttl, payload:d.payload };
+  if (NET.relayId) meshSend(env, NET.relayIp, MESH_PORT);
+  else if (NET.masterIp) nativeSend(env, NET.masterIp, NET.masterPort || PORT, 'room');
+}
+function onRelayDetach(d, from){
+  if (S.demoMode) return;
+  const id = sanitize(d.node_id, 32); if (!id) return;
+  if (DOWNSTREAM[id]) {
+    delete DOWNSTREAM[id];
+    if (UI.tab === 'device' || UI.tab === 'settings') renderView(); else updateChrome();
+  }
+}
+function onRelayDown(d, from, port){
+  if (S.demoMode || !d.payload || typeof d.payload !== 'object') return;
+  if ((Number(d.ttl) || 6) <= 0) return;
+  const to = sanitize(d.to, 32); if (!to) return;
+  const rid = sanitize(d.rid, 64); if (rid && relaySeen('d:' + rid)) return;
+  if (to === S.nodeId) { handlePacket(d.payload, NET.masterIp || '', 0); return; }
+  const child = DOWNSTREAM[to];
+  if (child) { child.lastSeen = Date.now(); nativeSend(d.payload, child.ip, child.port, 'room'); return; }
+  for (const id in DOWNSTREAM) {
+    const c = DOWNSTREAM[id];
+    meshSend({ t:'r_down', to:to, rid:d.rid || uid('rd'), ttl:Math.max(0, (Number(d.ttl) || 6) - 1), payload:d.payload }, c.ip, MESH_PORT);
+  }
+}
+
+/* ---------- 收包 ---------- */
+function handlePacket(d, from, port){
+  if (!d || typeof d !== 'object' || S.demoMode) return;
+  const t = d.t;
+  if (t === 'r_disc') { onRelayDiscover(d, from, port); return; }
+  if (t === 'r_offer') { onRelayOffer(d, from, port); return; }
+  if (t === 'r_attached') { onRelayAttached(d, from, port); return; }
+  if (t === 'r_attach') { onRelayAttach(d, from, port); return; }
+  if (t === 'r_up') { onRelayUp(d, from, port); return; }
+  if (t === 'r_down') { onRelayDown(d, from, port); return; }
+  if (t === 'r_detach') { onRelayDetach(d, from); return; }
+  if (t === 'master_here') {
+    // 测试用「仅经中继接入」：未挂中继前忽略直连主控应答，强制走邻居中继
+    if (S.relayOnly && !NET.relayId) return;
+    // 经中继时：若收到来自真实主控（非中继地址）的直连应答，优先回退直连
+    if (NET.relayId && from && from !== NET.relayIp && !S.relayOnly) {
+      try { if (NET.relayIp) meshSend({ t:'r_detach', node_id:S.nodeId, ts:Date.now() }, NET.relayIp, MESH_PORT); } catch(e) {}
+      NET.relayId = ''; NET.relayIp = ''; NET.relayName = ''; NET.hops = 0; NET.relayCandidate = null; NET.relaySince = 0;
+      // 清掉旧中继锚点，后面按真实的 from/port 重新锚定主控并重新入群/入世界
+      NET.masterIp = ''; NET.masterPort = 0; NET.lastRecv = 0; NET.rttMs = null; NET.phase = 'searching';
+      // 若本机下面还挂着下游，通知它们现在少一跳
+      for (const id in DOWNSTREAM) {
+        const c = DOWNSTREAM[id];
+        meshSend({ t:'r_attached', relay_id:S.nodeId, relay_name:S.nodeName, hops:1, master_name:S.masterName || '', ts:Date.now() }, c.ip, c.meshPort || MESH_PORT);
+      }
+      toast('发现主控直连，已切换为直连链路');
+    }
+    // 已有主控锚点时忽略重复广播；若 masterIp 丢失（例如刚重新搜索），允许重新锚定
+    if (NET.masterIp && (NET.phase === 'joined' || NET.phase === 'waiting' || NET.phase === 'rejected' || NET.phase === 'kicked')) return;
+    NET.masterIp = from; NET.masterPort = port || PORT; NET.lastRecv = Date.now();
+    S.masterName = sanitize(d.master_name, 24) || S.masterName || '主控';
+    S.roomId = sanitize(d.room_id, 24) || S.roomId;
+    S.roomName = sanitize(d.room_name, 24) || S.roomName || '指挥中心';
+    S.epoch = Number(d.epoch) || S.epoch;
+    NET.phase = 'waiting';
+    sendJoin();
+    sendWorldJoin(); // 世界频道强制加入：不依赖房间审批，发现主控即入频道
+    vibrate(25);
+    renderAll(true);
+    return;
+  }
+  // 尚未锚定主控时，忽略除 master_here 之外的旧回包，避免过期的 join_ack 把状态改回 waiting 却没有主控地址
+  if (!NET.masterIp) return;
+  if (from !== NET.masterIp) return;
+  if (!NET.relayId && port && port !== PORT && port !== NET.masterPort) return;
+  if (NET.phase === 'waiting' || NET.phase === 'joined') NET.lastRecv = Date.now();
+  if (S.demoMode) return;
+  if (t === 'world_ack') { onWorldAck(d); return; }
+  if (t === 'world_state') { onWorldState(d); return; }
+  if (t === 'world_msgs') { if (mergeWorldMessages(d.msgs)) { save(); worldChanged(); } return; }
+  if (t === 'squad_msgs') { if (mergeSquadMessages(d.squad_id, d.msgs)) { save(); worldChanged(); } return; }
+  if (t === 'world_msg') { onWorldMsg(d.msg); return; }
+  if (t === 'squad_msg') { onSquadMsg(d.msg); return; }
+  if (t === 'world_reject') { onWorldReject(d); return; }
+  if (t === 'join_ack') { onJoinAck(d); return; }
+  if (t === 'msgs') {
+    if (Array.isArray(d.msgs) && d.msgs.length) {
+      mergeCanonical(d.msgs); save();
+      if (NET.phase === 'joined') renderAll(true); else messageChanged(false);
+    }
+    return;
+  }
+  if (t === 'hb_ack') { onHbAck(d); return; }
+  if (t === 'state') { onState(d); return; }
+  if (t === 'msg') { if (d.msg) onMsg(d.msg); return; }
+  if (t === 'kicked') { onKicked(d); return; }
+  if (t === 'reject') { onReject(d); return; }
+  if (t === 'pong') {
+    const ts = Number(d.ts); if (isFinite(ts)) NET.rttMs = Math.max(0, Math.round(Date.now() - ts));
+    if (UI.tab === 'device') renderView();
+    return;
+  }
+}
+function onJoinAck(d){
+  if (d.epoch != null) S.epoch = Number(d.epoch) || S.epoch;
+  if (d.room_id) S.roomId = sanitize(d.room_id, 24);
+  if (d.room_name) S.roomName = sanitize(d.room_name, 24);
+  const was = NET.phase;
+  if (d.status === 'approved') {
+    NET.phase = 'joined'; S.muted = !!d.muted; NET.lastRecv = Date.now();
+    S.members = Array.isArray(d.members) ? d.members : [];
+    if (Array.isArray(d.messages)) mergeCanonical(d.messages);
+    if (was !== 'joined') { toast('已加入房间「' + S.roomName + '」· epoch ' + S.epoch); vibrate(35); }
+    flushOutbox(true);
+    save(); renderAll(true);
+  } else if (d.status === 'pending') {
+    NET.phase = 'waiting';
+    if (was !== 'waiting') { toast('申请已提交，等待主控批准'); save(); renderAll(true); }
+  } else if (d.status === 'rejected') {
+    NET.phase = 'rejected'; NET.rejectReason = sanitize(d.reason, 80) || '主控拒绝了你的入群申请，请联系主控重置后重试';
+    vibrate(70); save(); renderAll(true);
+  }
+}
+function onHbAck(d){
+  if (d.epoch != null) {
+    const ne = Number(d.epoch) || S.epoch;
+    if (ne !== S.epoch) { const old = S.epoch; S.epoch = ne; toast('房间 epoch 已轮换：' + old + ' → ' + ne); }
+  }
+  const was = NET.phase;
+  if (d.status === 'approved') {
+    S.muted = !!d.muted;
+    if (was !== 'joined') {
+      NET.phase = 'joined';
+      toast('已重新连接主控'); vibrate(30);
+      flushOutbox(true);
+    } else {
+      flushOutbox(false);
+    }
+    if (was !== 'joined') { save(); renderAll(true); }
+    else { updateChrome(); if (UI.tab === 'chat') { updateChatChrome(); } if (UI.tab === 'device') renderView(); }
+  } else if (d.status === 'pending') {
+    if (was !== 'waiting') { NET.phase = 'waiting'; S.muted = false; save(); renderAll(true); }
+  } else if (d.status === 'rejected') {
+    if (was !== 'rejected') { NET.phase = 'rejected'; NET.rejectReason = '主控拒绝了你的入群申请'; save(); renderAll(true); }
+  }
+}
+function onState(d){
+  const oldEpoch = S.epoch;
+  if (d.epoch != null) S.epoch = Number(d.epoch) || S.epoch;
+  const newMuted = !!d.muted;
+  const epochChanged = S.epoch !== oldEpoch;
+  const muteChanged = newMuted !== S.muted;
+  S.muted = newMuted;
+  if (epochChanged) { toast('房间 epoch 已轮换：' + oldEpoch + ' → ' + S.epoch + '（密钥已更新）'); vibrate(40); }
+  if (muteChanged) toast(S.muted ? '你已被主控禁言：普通消息不可发送，SOS 仍可使用' : '主控已解除你的禁言');
+  if (epochChanged || muteChanged) { save(); renderAll(true); }
+  else { updateChrome(); }
+}
+function onKicked(d){
+  if (NET.phase === 'kicked') return;
+  NET.phase = 'kicked'; NET.kickedReason = sanitize(d.reason, 80) || '你已被主控移出房间';
+  if (d.epoch != null) S.epoch = Number(d.epoch) || S.epoch;
+  S.muted = false; S.members = [];
+  save(); vibrate(90); toast(NET.kickedReason);
+  renderAll(true);
+}
+function onReject(d){
+  const id = sanitize(d.msg_id, 64);
+  const reason = sanitize(d.reason, 90) || '请求被拒绝';
+  let handled = false;
+  const p = S.pendingTexts.find(x => x.id === id);
+  if (p) {
+    p.status = 'failed'; p.reason = reason; clearTimeout(TIMERS[id]); handled = true;
+    toast('消息未发送：' + reason);
+    save(); messageChanged(false);
+  }
+  const o = S.outbox.find(x => x.id === id);
+  if (o) {
+    o.status = 'pending'; o.reason = reason; handled = true;
+    const h = S.sosHistory.find(x => x.id === id); if (h) { h.status = 'pending'; h.reason = reason; }
+    toast('SOS 暂未送达：' + reason);
+    save(); if (UI.tab === 'sos') renderView(); if (UI.tab === 'chat') messageChanged(false);
+  }
+  if (d.code === '0x2002' && NET.phase === 'joined') {
+    NET.phase = 'waiting'; S.muted = false; save(); renderAll(true);
+  }
+  if (!handled) toast(reason);
+}
+function mergeCanonical(list){
+  const map = {};
+  for (const m of S.messages) map[m.id] = m;
+  for (const m of list) { if (m && m.id) map[m.id] = m; }
+  S.messages = Object.keys(map).map(k => map[k]).sort((a,b) => (a.ts||0)-(b.ts||0));
+  reconcileWithCanonical();
+}
+function reconcileWithCanonical(){
+  const byId = {};
+  for (const m of S.messages) byId[m.id] = m;
+  // 待发送文本：已被主控回显 → 确认送达
+  for (let i = S.pendingTexts.length - 1; i >= 0; i--) {
+    const p = S.pendingTexts[i];
+    if (byId[p.id]) { clearTimeout(TIMERS[p.id]); S.pendingTexts.splice(i, 1); }
+  }
+  // SOS 发件箱：回显即已送达
+  for (let i = S.outbox.length - 1; i >= 0; i--) {
+    const o = S.outbox[i];
+    if (byId[o.id]) {
+      S.outbox.splice(i, 1);
+      const h = S.sosHistory.find(x => x.id === o.id);
+      if (h && h.status !== 'confirmed') { h.status = 'sent'; h.deliveredAt = Date.now(); }
+    }
+  }
+  // 官方确认回执
+  for (const m of S.messages) {
+    if (m.kind === 'official' && m.ref_msg_id) applyOfficialConfirm(m);
+  }
+}
+function applyOfficialConfirm(m){
+  const h = S.sosHistory.find(x => x.id === m.ref_msg_id);
+  if (h && h.status !== 'confirmed') {
+    h.status = 'confirmed'; h.confirmedAt = m.ts || Date.now();
+    if (m.sender_id === 'master') {
+      toast('主控已确认你的 SOS！请保持冷静、保存体力'); vibrate(70);
+    }
+    return true;
+  }
+  return false;
+}
+function onMsg(m){
+  if (!m || !m.id) return;
+  if (S.messages.some(x => x.id === m.id)) {
+    // 已存在：仍尝试处理确认回执与待发送项
+    if (m.kind === 'official' && m.ref_msg_id) { if (applyOfficialConfirm(m)) { save(); messageChanged(false); } }
+    return;
+  }
+  S.messages.push(m);
+  if (S.messages.length > 150) S.messages = S.messages.slice(-150);
+  S.messages.sort((a,b) => (a.ts||0)-(b.ts||0));
+  let structural = false;
+  const pi = S.pendingTexts.findIndex(p => p.id === m.id);
+  if (pi >= 0) { clearTimeout(TIMERS[m.id]); S.pendingTexts.splice(pi, 1); }
+  if (m.kind === 'sos') {
+    const oi = S.outbox.findIndex(o => o.id === m.id);
+    if (oi >= 0) { S.outbox.splice(oi, 1); structural = true; }
+    const h = S.sosHistory.find(x => x.id === m.id);
+    if (h && h.status !== 'confirmed') { h.status = 'sent'; h.deliveredAt = Date.now(); structural = true; }
+    if (m.sender_id !== S.nodeId) { toast('收到 ' + (m.sender_name||'分机') + ' 的 SOS 求救'); vibrate(60); }
+  }
+  if (m.kind === 'official' && m.ref_msg_id) {
+    if (applyOfficialConfirm(m)) structural = true;
+  }
+  save();
+  if (structural) renderAll(false);
+  else messageChanged(true);
+}
+function flushOutbox(resendAll){
+  if (S.demoMode || NET.phase !== 'joined') return;
+  for (const it of S.outbox) {
+    if (it.status === 'acked') continue;
+    if (resendAll || it.status === 'pending') sendSosItem(it);
+  }
+  save();
+}
+function sendSosItem(it){
+  const ok = sendRaw({ t:'sos', node_id:S.nodeId, msg:{ id:it.id, kind:'sos', text:it.text, location:it.location, ts:it.ts } }, NET.masterIp, NET.masterPort || PORT);
+  if (ok) {
+    it.status = 'sent'; it.attempts = (it.attempts||0) + 1; it.sentAt = Date.now(); delete it.reason;
+    const h = S.sosHistory.find(x => x.id === it.id);
+    if (h) { h.status = 'sent'; h.attempts = it.attempts; delete h.reason; }
+    save();
+  }
+}
+
+/* ---------- 文本消息 ---------- */
+function transmitText(p){
+  p.status = 'sending'; p.attempts = (p.attempts||0) + 1; p.ts = p.ts || Date.now();
+  if (!p.tsFresh) { p.ts = Date.now(); p.tsFresh = true; }
+  save();
+  if (S.demoMode) { demoTextFlow(p); return; }
+  if (NET.phase !== 'joined') {
+    p.status = 'failed'; p.reason = '尚未加入房间或被移出，无法发送'; save(); messageChanged(false); return;
+  }
+  const ok = sendRaw({ t:'chat', node_id:S.nodeId, msg:{ id:p.id, kind:'text', text:p.text, ts:p.ts } }, NET.masterIp, NET.masterPort || PORT);
+  if (!ok) { p.status = 'failed'; p.reason = '本机 UDP 未就绪'; save(); messageChanged(false); return; }
+  clearTimeout(TIMERS[p.id]);
+  TIMERS[p.id] = setTimeout(() => {
+    if (p.status === 'sending') {
+      p.status = 'failed'; p.reason = '未收到主控确认（可能已断线），可点击重发';
+      save(); messageChanged(false);
+    }
+  }, 6500);
+}
+function sendText(){
+  const input = $('chatInput');
+  const text = sanitize(input ? input.value : UI.chatDraft, 500);
+  if (!text) { toast('请输入消息内容'); return; }
+  if (!S.demoMode) {
+    if (NET.phase !== 'joined') { toast(NET.phase === 'waiting' ? '等待主控批准入群后才能发言' : '尚未加入房间，暂时无法发送消息'); return; }
+    if (S.muted) { toast('你已被主控禁言，普通消息不可发送；SOS 求救仍可使用'); return; }
+  }
+  const p = { id:uid('m'), text:text, ts:Date.now(), status:'sending', attempts:0 };
+  S.pendingTexts.push(p);
+  UI.chatDraft = ''; if (input) input.value = '';
+  save(); refreshChatBody(true); renderTabbar();
+  transmitText(p);
+}
+
+/* ---------- SOS ---------- */
+function sosCooldownRemain(){
+  return Math.max(0, Math.ceil((S.sosCooldownUntil - Date.now()) / 1000));
+}
+function triggerSos(){
+  if (sosCooldownRemain() > 0) { toast('SOS 冷却中：还需 ' + sosCooldownRemain() + ' 秒'); return; }
+  const loc = UI.loc || '';
+  const note = sanitize(UI.note, 120);
+  const text = note || ('SOS 紧急求助' + (loc ? ' · ' + loc : ''));
+  const item = { id:uid('sos'), kind:'sos', text:text, location:loc, ts:Date.now(), status:'pending', attempts:0 };
+  S.outbox.push(item);
+  S.sosCooldownUntil = Date.now() + 10000;
+  const h = { id:item.id, text:text, location:loc, ts:item.ts, status:'pending', attempts:0 };
+  S.sosHistory.unshift(h);
+  UI.note = '';
+  save(); vibrate(150);
+  if (S.demoMode) {
+    toast('SOS 已触发（单机演示）');
+    startDemoSos(item);
+  } else if (NET.phase === 'joined') {
+    sendSosItem(item);
+    toast('SOS 已触发 · 正在发送给主控（P0 最高优先级）');
+  } else {
+    toast('SOS 已记录：当前未联网，加入房间后将自动补发');
+  }
+  renderAll(true);
+}
+function startDemoSos(item){
+  TIMERS['demo-sos-1-' + item.id] = setTimeout(() => {
+    const oi = S.outbox.findIndex(o => o.id === item.id);
+    if (oi >= 0) S.outbox.splice(oi, 1);
+    const h = S.sosHistory.find(x => x.id === item.id);
+    if (h) { h.status = 'sent'; h.deliveredAt = Date.now(); h.attempts = (h.attempts||0) + 1; }
+    if (!S.demoMessages.some(m => m.id === item.id)) {
+      S.demoMessages.push({ id:item.id, sender_id:S.nodeId, sender_name:S.nodeName, kind:'sos', text:item.text, location:item.location, ts:item.ts, status:'sent' });
+    }
+    save(); if (UI.tab === 'sos') renderView(); else messageChanged(true);
+  }, 600);
+  TIMERS['demo-sos-2-' + item.id] = setTimeout(() => {
+    const h = S.sosHistory.find(x => x.id === item.id);
+    if (h && h.status !== 'confirmed') { h.status = 'confirmed'; h.confirmedAt = Date.now(); }
+    const text = '【主控确认】已收到 ' + S.nodeName + ' 的 SOS 求救：「' + item.text + '」' + (item.location ? '（位置：' + item.location + '）' : '') + '。救援力量正在调派，请保持冷静、保存体力。注：单机演示模拟，不构成真实救援承诺。';
+    if (!S.demoMessages.some(m => m.kind === 'official' && m.ref_msg_id === item.id)) {
+      S.demoMessages.push({ id:uid('official'), sender_id:'demo-master', sender_name:'演练主控', kind:'official', text:text, ref_msg_id:item.id, ts:Date.now(), status:'sent' });
+    }
+    save(); vibrate(70); toast('主控已确认你的 SOS（演示）');
+    if (UI.tab === 'sos') renderView(); else messageChanged(true);
+  }, 1900);
+}
+function updateSosRingDom(){
+  const ring = $('sosRing'); if (!ring) return;
+  const remain = sosCooldownRemain();
+  const lbl = $('sosBtnLbl'), sub = $('sosBtnSub');
+  if (HOLD.active) return;
+  if (remain > 0) {
+    ring.classList.add('cool'); ring.style.setProperty('--p', 0);
+    if (lbl) lbl.textContent = '冷却中 ' + remain + ' 秒';
+    if (sub) sub.textContent = '10 秒冷却后可再次触发';
+  } else {
+    ring.classList.remove('cool'); ring.style.setProperty('--p', 0);
+    if (lbl) lbl.textContent = '长按 1.2 秒';
+    if (sub) sub.textContent = '松开取消 · 冷却 10 秒';
+  }
+}
+function startHold(e){
+  if (HOLD.active) return;
+  if (e && e.preventDefault) e.preventDefault();
+  const remain = sosCooldownRemain();
+  if (remain > 0) { toast('SOS 冷却中：还需 ' + remain + ' 秒'); return; }
+  const ring = $('sosRing'); if (!ring) return;
+  HOLD.active = true; HOLD.fired = false; HOLD.start = performance.now();
+  ring.classList.add('holding');
+  const lbl = $('sosBtnLbl'), sub = $('sosBtnSub');
+  const step = () => {
+    if (!HOLD.active) return;
+    const elapsed = performance.now() - HOLD.start;
+    const p = Math.min(1, elapsed / 1200);
+    const r = $('sosRing'); if (r) r.style.setProperty('--p', (p*100).toFixed(1));
+    if (p >= 1) {
+      HOLD.active = false; HOLD.fired = true;
+      const rr = $('sosRing'); if (rr) { rr.classList.remove('holding'); rr.style.setProperty('--p', 0); }
+      triggerSos();
+      return;
+    }
+    if (lbl) lbl.textContent = '继续按住…';
+    if (sub) sub.textContent = '还剩 ' + ((1200 - elapsed) / 1000).toFixed(1) + ' 秒';
+    HOLD.raf = requestAnimationFrame(step);
+  };
+  HOLD.raf = requestAnimationFrame(step);
+}
+function cancelHold(e){
+  if (!HOLD.active) return;
+  if (e && e.preventDefault) e.preventDefault();
+  const held = performance.now() - HOLD.start;
+  HOLD.active = false;
+  cancelAnimationFrame(HOLD.raf);
+  const ring = $('sosRing'); if (ring) { ring.classList.remove('holding'); ring.style.setProperty('--p', 0); }
+  updateSosRingDom();
+  if (held > 180 && !HOLD.fired) toast('已取消求救（未按满 1.2 秒）');
+  if (UI.dirty) { UI.dirty = false; renderAll(false); }
+}
+
+/* ---------- 演示模式 ---------- */
+const DEMO_REPLIES = [
+  '收到，请报告所在楼栋与人数。',
+  '主控已记录，请保持手机畅通。',
+  '如遇紧急情况，请到「求救」页长按 SOS 按钮。',
+  '明白，正在协调附近志愿者前往。'
+];
+function enterDemo(){
+  S.demoMode = true;
+  const nowW = Date.now();
+  if (!S.worldMessages.length) {
+    S.worldMessages = [
+      { id:'demo-w0', world_id:'world', kind:'text', sender_id:'demo-master', sender_name:'演练主控', text:'世界频道（演练模拟）：附近 4 人已自动加入，无需审批、不可退出。', ts:nowW-52000, hops:1, status:'sent' },
+      { id:'demo-w1', world_id:'world', kind:'text', sender_id:'demo-peer', sender_name:'附近用户·A1', text:'收到，我在 A 栋 3 单元，世界频道很顺畅。', ts:nowW-44000, hops:1, status:'sent' },
+      { id:'demo-w2', world_id:'world', kind:'text', sender_id:'demo-peer', sender_name:'附近用户·B2', text:'我在 2 跳外的楼栋，经隔壁手机中继也接进来了。', ts:nowW-36000, hops:3, status:'sent' }
+    ];
+  }
+  if (!S.squad.id) S.squad = { id:'sq-1', name:'1组', cap:6, online:2, members:[{ node_id:S.nodeId, name:S.nodeName, online:true, hops:1 }, { node_id:'demo-peer-1', name:'附近用户·A1', online:true, hops:1 }] };
+  S.worldOnline = 4; S.worldTotal = 4;
+  if (!S.demoMessages.length) {
+    const now = Date.now();
+    S.demoMessages = [
+      { id:'demo-sys', kind:'system', text:'单机演示模式已开启：所有消息与主控回复均为本地模拟', ts:now-70000, status:'sent' },
+      { id:'demo-off-1', sender_id:'demo-master', sender_name:'演练主控', kind:'official', text:'演练开始：请在「求救」页测试长按 SOS，在「设备」页测试算力开关。', ts:now-60000, status:'sent' },
+      { id:'demo-m-1', sender_id:'phone-a1', sender_name:'分机-A1', kind:'text', text:'A栋3单元报告：已收到演练通知，通信正常。', ts:now-42000, status:'sent' },
+      { id:'demo-m-2', sender_id:'demo-master', sender_name:'演练主控', kind:'text', text:'收到，请各分机保持在线。', ts:now-30000, status:'sent' }
+    ];
+  }
+  NET.phase = 'demo';
+  save(); renderAll(true);
+}
+function exitDemo(){
+  S.demoMode = false;
+  resetLinkFields();
+  save(); renderAll(true);
+  sendDiscover();
+}
+function demoTextFlow(p){
+  TIMERS['demo-t1-' + p.id] = setTimeout(() => {
+    const i = S.pendingTexts.findIndex(x => x.id === p.id); if (i >= 0) S.pendingTexts.splice(i, 1);
+    if (!S.demoMessages.some(m => m.id === p.id)) {
+      S.demoMessages.push({ id:p.id, sender_id:S.nodeId, sender_name:S.nodeName, kind:'text', text:p.text, ts:Date.now(), status:'sent' });
+    }
+    save(); messageChanged(true);
+    TIMERS['demo-t2-' + p.id] = setTimeout(() => {
+      const reply = DEMO_REPLIES[S.demoSeq % DEMO_REPLIES.length]; S.demoSeq++;
+      S.demoMessages.push({ id:uid('demo-r'), sender_id:'demo-master', sender_name:'演练主控', kind:'text', text:reply, ts:Date.now(), status:'sent' });
+      save(); messageChanged(true);
+    }, 1300);
+  }, 380);
+}
+
+/* ---------- 定时调度 ---------- */
+let lastDiscoverAt = 0, lastHbAt = 0, lastPingAt = 0, lastDirectProbeAt = 0;
+function scheduler(){
+  if (S.demoMode) return;
+  const now = Date.now();
+  // 经中继时仍保留「直连优先」：每 2.5 秒绕过中继直连探测一次主控，能直连就自动升级，不长期绕远路
+  if (NET.relayId && !S.relayOnly && now - lastDirectProbeAt > 2500) { lastDirectProbeAt = now; sendDirectDiscover(); }
+  if (NET.phase === 'searching') {
+    if (NET.relayId) {
+      // 已经挂到中继：定期经中继向主控要 master_here；超时未连通则放弃该中继
+      if (now - lastDiscoverAt > 1600) { lastDiscoverAt = now; sendRaw({ t:'discover', v:1, node_id:S.nodeId, ts:now }, NET.masterIp, PORT); }
+      if (NET.relaySince && now - NET.relaySince > 6000) {
+        toast('中继连接超时，正在重新搜索…');
+        resetLinkFields(); save(); renderAll(true);
+      }
+    } else {
+      if (now - lastDiscoverAt > 1600) { lastDiscoverAt = now; if (!S.relayOnly) sendDiscover(); if (now - (NET.searchSince || 0) > 1500) sendRelayDiscover(); }
+      if (NET.relayCandidate) {
+        if (now - lastRelayAttachAt > 1500) { if (now - lastRelayAttachAt > 5000) { NET.relayCandidate = null; } else sendRelayAttach(NET.relayCandidate); }
+      } else if (now - (NET.searchSince || 0) > 1500 && now - lastRelayDiscAt > 2000 && NATIVE.meshReady) {
+        lastRelayDiscAt = now; sendRelayDiscover();
+      }
+    }
+  } else if (NET.phase === 'waiting') {
+    if (now - lastHbAt > 2400) { lastHbAt = now; sendJoin(); }
+  } else if (NET.phase === 'joined') {
+    if (now - lastHbAt > 2500) { lastHbAt = now; sendHeartbeat(); }
+    if (now - lastPingAt > 3000) { lastPingAt = now; sendPing(); }
+  }
+  // 世界频道心跳：无论房间审批状态如何，只要锚定了主控/中继就保持世界频道在线
+  if (NET.masterIp && NET.phase !== 'searching' && now - lastWorldHbAt > 2500) { lastWorldHbAt = now; sendWorldHb(); }
+  if ((NET.phase === 'joined' || NET.phase === 'waiting') && NET.lastRecv && (now - NET.lastRecv > 8000)) {
+    const wasJoined = NET.phase === 'joined';
+    for (const p of S.pendingTexts) { if (p.status === 'sending') { p.status = 'failed'; p.reason = '连接中断，未确认送达，可点击重发'; clearTimeout(TIMERS[p.id]); } }
+    resetLinkFields();
+    if (wasJoined) toast('与主控失去联系，正在重新搜索…（SOS 可先触发，联网后自动补发）');
+    save(); renderAll(true);
+  } else if ((NET.phase === 'rejected' || NET.phase === 'kicked') && NET.worldOk && NET.lastRecv && (now - NET.lastRecv > 8000)) {
+    NET.worldOk = false; save(); updateChrome();
+  }
+  // 中继下游表清理（超过 12 秒没有任何转发）
+  if (now - lastRelaySweepAt > 2000) {
+    lastRelaySweepAt = now;
+    let removed = false;
+    for (const id in DOWNSTREAM) { if (now - DOWNSTREAM[id].lastSeen > 12000) { delete DOWNSTREAM[id]; removed = true; } }
+    if (removed && (UI.tab === 'device' || UI.tab === 'settings')) renderView();
+  }
+}
+let lastUiTick = 0;
+function uiTick(){
+  const now = Date.now();
+  updateSosRingDom();
+  if (UI.tab === 'device' && !UI.maskOpen) updateDeviceLive();
+  if (UI.tab === 'sos' && !HOLD.active && now - lastUiTick > 900) {
+    // 冷却态按钮文案刷新（仅更新 DOM，不重建视图）
+    lastUiTick = now;
+  }
+  updateChromeLive();
+}
+
+/* ---------- 视图 ---------- */
+const TABS = [
+  ['world','世界','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg>'],
+  ['chat','聊天','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.6 0-3.1-.4-4.4-1.2L3 20l1.3-4.5A8.5 8.5 0 1 1 21 11.5z"/><path d="M8 10.5h8M8 14h5"/></svg>'],
+  ['sos','求救','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 19.5h18.4L12 3z"/><path d="M12 9.5v4.2M12 16.8v.3"/></svg>'],
+  ['device','设备','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 5.5h3M11 18.3h2"/></svg>'],
+  ['settings','设置','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>']
+];
+function phaseMeta(){
+  if (S.demoMode) return { key:'demo', label:'演示模式', cls:'violet', dot:'violet', bannerCls:'', banner:'<span>🧪</span><div class="grow"><b>单机演示模式</b> · 消息、主控回复与 SOS 确认均为本地模拟（离线）</div>' };
+  switch (NET.phase) {
+    case 'joined': {
+      const relayTxt = NET.relayId ? ' · 经中继 ' + esc(NET.relayName || '中继') + '（' + (NET.hops || 2) + ' 跳）' : '';
+      return { key:'joined', label:'已加入', cls:'ok', dot:'', bannerCls:'ok', banner:'<span class="pulse"></span><div class="grow"><b>已连接主控</b>「' + esc(S.roomName) + '」· epoch ' + S.epoch + relayTxt + ' · <span id="bannerRtt">RTT —</span></div>' + (S.muted ? '<span class="chip amber">已禁言</span>' : '') };
+    }
+    case 'waiting': return { key:'waiting', label:'等待审批', cls:'warn', dot:'warn', bannerCls:'warn', banner:'<span class="pulse"></span><div class="grow"><b>已发现主控</b> ' + esc(S.masterName || '') + (NET.relayId ? '（经中继 ' + esc(NET.relayName || '中继') + ' · ' + (NET.hops || 2) + ' 跳）' : '') + '，申请已提交，等待主控在「总览」里批准…<br>世界频道已自动加入，可直接去「世界」发言</div>' };
+    case 'rejected': return { key:'rejected', label:'申请被拒', cls:'bad', dot:'bad', bannerCls:'bad', banner:'<span>⛔</span><div class="grow"><b>入群申请被拒绝</b> · ' + esc(NET.rejectReason || '') + '</div><button class="btn xs" data-act="research">重新搜索</button>' };
+    case 'kicked': return { key:'kicked', label:'已被移出', cls:'bad', dot:'bad', bannerCls:'bad', banner:'<span>🚫</span><div class="grow"><b>你已被主控移出房间</b> · epoch ' + S.epoch + ' · ' + esc(NET.kickedReason || '') + '</div><button class="btn xs danger" data-act="reapply">重新申请</button>' };
+    default: {
+      let head = '<b>正在搜索主控或附近中继…</b> 确保与主控在同一 Wi-Fi，或到「设置」手动填写主控 IP';
+      if (NET.relayId) head = '<b>正在经中继「' + esc(NET.relayName || '中继') + '」连接主控…</b>（' + (NET.hops || 2) + ' 跳）';
+      else if (NET.relayCandidate) head = '<b>发现中继「' + esc(NET.relayCandidate.name) + '」，正在接入…</b>（' + NET.relayCandidate.hops + ' 跳可达主控）';
+      return { key:'searching', label:'搜索中', cls:'violet', dot:'violet', bannerCls:'', banner:'<span class="pulse"></span><div class="grow">' + head + '</div><button class="btn xs" data-act="goto-settings">手动设置</button>' };
+    }
+  }
+}
+function renderTabbar(){
+  const pendSos = S.outbox.length;
+  $('tabbar').innerHTML = TABS.map(([id,label,svg]) => {
+    let badge = '';
+    if (id === 'world' && UI.worldUnread) badge = '<span class="badge">' + UI.worldUnread + '</span>';
+    if (id === 'sos' && pendSos) badge = '<span class="badge">' + pendSos + '</span>';
+    return '<button class="tab ' + (UI.tab === id ? 'active' : '') + '" data-tab="' + id + '" aria-label="' + label + '"' + (UI.tab === id ? ' aria-current="page"' : '') + '><span class="ico">' + svg + '</span><span>' + label + '</span>' + badge + '</button>';
+  }).join('');
+}
+let _chromePillKey = '', _chromeBannerKey = '';
+function updateChrome(){
+  const pm = phaseMeta();
+  const pill = $('netPill');
+  const pillKey = pm.cls + '|' + pm.label + '|' + pm.dot;
+  if (pill && pillKey !== _chromePillKey) { _chromePillKey = pillKey; pill.className = 'pill ' + pm.cls; pill.innerHTML = '<span class="dot ' + pm.dot + '"></span>' + pm.label; }
+  const sub = $('brandSub');
+  const subTxt = S.nodeName + ' · ' + S.nodeId;
+  if (sub && sub.textContent !== subTxt) sub.textContent = subTxt;
+  const banner = $('banner');
+  // 横幅只在结构性状态变化时重建，避免高频刷新导致按钮点击被打断
+  const bKey = [pm.key, NET.rejectReason, NET.kickedReason, S.masterName, S.roomName, S.roomId, S.epoch, S.muted ? 1 : 0, S.demoMode ? 1 : 0, NET.masterIp, S.nodeName, NET.relayId, NET.relayName, NET.hops, NET.relayCandidate ? (NET.relayCandidate.name + ':' + NET.relayCandidate.hops) : '', NET.worldOk ? 1 : 0].join('|');
+  if (banner && bKey !== _chromeBannerKey) { _chromeBannerKey = bKey; banner.className = 'banner ' + (pm.bannerCls || ''); banner.innerHTML = pm.banner; }
+  const rttEl = $('bannerRtt');
+  if (rttEl) rttEl.textContent = NET.rttMs == null ? 'RTT —' : 'RTT ' + NET.rttMs + ' ms';
+}
+function updateChromeLive(){
+  updateChrome();
+}
+function battCls(p){ return p == null ? '' : p <= 20 ? 'low' : p <= 40 ? 'mid' : ''; }
+/* ---------- 世界频道视图 ---------- */
+function worldMessagesForUi(){
+  const isSquad = UI.worldSeg === 'squad' && S.squad && S.squad.id;
+  const sid = isSquad ? S.squad.id : 'world';
+  const base = (isSquad ? (S.squadMessages[sid] || []) : S.worldMessages).slice(-120);
+  const items = base.map(m => ({ m:m, pending:null }));
+  const ids = new Set(base.map(m => m.id));
+  for (const p of S.worldPending) {
+    if (ids.has(p.id)) continue;
+    if ((isSquad && p.scope === sid) || (!isSquad && p.scope === 'world')) {
+      items.push({ m:{ id:p.id, sender_id:S.nodeId, sender_name:S.nodeName, kind:'text', text:p.text, ts:p.ts, hops:hopsToMaster() }, pending:p });
+    }
+  }
+  items.sort((a,b) => (a.m.ts||0)-(b.m.ts||0));
+  return items;
+}
+function worldMsgHtml(m, pending){
+  if (m.kind === 'system') return '<div class="sys">' + esc(m.text) + '</div>';
+  const mine = m.sender_id === S.nodeId || m.sender_id === 'me';
+  const master = m.sender_id === 'master' || m.sender_id === 'demo-master';
+  const hop = (!mine && (m.hops || 1) > 1) ? '<span class="chip violet">经中继 ' + (m.hops || 1) + ' 跳</span>' : '';
+  let pendHtml = '';
+  if (pending) {
+    if (pending.status === 'sending') pendHtml = '<div class="b-pending">发送中…</div>';
+    else if (pending.status === 'pending') pendHtml = '<div class="b-pending">⏳ ' + esc(pending.reason || '未接入世界频道，接入后自动发送') + '</div>';
+    else pendHtml = '<div class="b-pending bad">✗ ' + esc(pending.reason || '未送达') + '<button class="retry" data-act="world-retry" data-id="' + esc(pending.id) + '">重发</button></div>';
+  }
+  return '<div class="bubble ' + (mine ? 'me' : 'them') + '"><div class="b-top"><span class="b-name">' + esc(m.sender_name || '附近用户') + '</span>' + (master ? '<span class="b-me">主控</span>' : (mine ? '<span class="b-me">我</span>' : '')) + hop + '<span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div>' + pendHtml + '</div>';
+}
+function worldBodyHtml(){
+  const items = worldMessagesForUi();
+  if (!items.length) {
+    const isSquad = UI.worldSeg === 'squad';
+    if (isSquad) return '<div class="empty"><b>附近小群还没有消息</b>同组的 ' + ((S.squad.members || []).length || 1) + ' 台设备会一起看到这里的消息；只在本组内可见。</div>';
+    return '<div class="empty"><b>世界频道还没有消息</b>附近所有打开 App 的设备都会被强制拉进这个频道，无需审批、不能退出。发一条消息打个招呼吧。</div>';
+  }
+  return items.map(it => worldMsgHtml(it.m, it.pending)).join('');
+}
+function refreshWorldBody(toBottom){
+  const el = $('worldBody'); if (!el) return;
+  el.innerHTML = worldBodyHtml();
+  if (toBottom !== false) el.scrollTop = el.scrollHeight;
+}
+function viewWorld(){
+  const isDemo = S.demoMode;
+  const hasSquad = !!(S.squad && S.squad.id);
+  if (UI.worldSeg === 'squad' && !hasSquad) UI.worldSeg = 'world';
+  const seg = UI.worldSeg;
+  const online = isDemo ? 4 : (S.worldOnline || 0);
+  const total = isDemo ? 4 : Math.max(S.worldTotal || 0, (S.worldMembers || []).length);
+  const chipCls = isDemo ? 'violet' : (NET.worldOk ? 'green' : 'amber');
+  const chipTxt = isDemo ? '演示' : (NET.worldOk ? '已接入' : (NET.masterIp ? '接入中' : '等待发现'));
+  const squadLabel = hasSquad ? (S.squad.name + ' ' + (S.squad.online || 0) + '/' + Math.max((S.squad.members || []).length, S.squad.online || 0)) : '等待编组';
+  const rosterMembers = isDemo ? [{ name:'附近用户·A1', hops:1 }, { name:'附近用户·B2', hops:1 }, { name:'附近用户·C3', hops:3 }] : ((S.worldMembers || []).filter(m => m.online).slice(0, 20));
+  const roster = rosterMembers.map(m => '<span class="chip ' + ((m.hops || 1) > 1 ? 'violet' : 'green') + '">' + esc(m.name) + ' · ' + ((m.hops || 1) > 1 ? '中继 ' + m.hops + ' 跳' : '直连') + '</span>').join('');
+  const meLink = isDemo ? '我：单机演示' : (NET.relayId ? '我：经中继 ' + (NET.relayName || '中继') + ' · ' + (NET.hops || 2) + ' 跳' : (NET.masterIp ? '我：直连' : '我：未连接'));
+  let html = '<div class="chat-top"><div class="grow"><div class="h2">🌐 世界频道 <span class="chip violet">强制加入</span></div><div class="sub">附近 <b>' + online + '</b> 人在线 · 共 ' + total + ' 人接入 · 无需审批 · 不可退出 · 打开即自动进入 · 每 ' + ((S.squad && S.squad.cap) || 6) + ' 人强制编成附近小群</div></div><span class="chip ' + chipCls + '">' + chipTxt + '</span></div>';
+  html += '<div class="world-bar"><button class="filter-chip ' + (seg === 'world' ? 'active' : '') + '" data-act="world-seg" data-id="world">🌐 世界频道 · ' + online + '</button><button class="filter-chip ' + (seg === 'squad' ? 'active' : '') + '" data-act="world-seg" data-id="squad">👥 我的附近小群 · ' + esc(squadLabel) + (hasSquad ? '（强制）' : '') + '</button></div>';
+  html += '<div class="world-presence"><span class="chip blue">' + esc(meLink) + '</span>' + (roster || '<span class="chip">等待附近设备接入世界频道…</span>') + '</div>';
+  html += '<div class="chat-body" id="worldBody">' + worldBodyHtml() + '</div>';
+  let hint;
+  if (isDemo) hint = '单机演示模式：世界频道为本地模拟，附近用户会自动回复';
+  else if (NET.worldOk) hint = seg === 'squad' ? ('已强制编入我的附近小群「' + (S.squad.name || '') + '」· 仅本组可见 · 不可退出') : '已自动加入世界频道 · 附近所有设备可见 · 世界频道消息不受房间禁言影响';
+  else hint = '世界频道正在接入… 现在发送会先在本地排队，接入后自动发出';
+  const ph = seg === 'squad' ? '向我的附近小群发送消息…' : '向世界频道发送消息…';
+  html += '<div class="composer"><div class="composer-hint' + (!isDemo && !NET.worldOk ? ' warn' : '') + '" id="worldHint">' + esc(hint) + '</div><div class="composer-row"><input class="input" id="worldInput" type="text" maxlength="500" aria-label="世界频道消息" placeholder="' + esc(ph) + '" value="' + esc(UI.worldDraft) + '"><button class="btn primary" id="worldSendBtn" data-act="world-send">发送</button></div></div>';
+  return html;
+}
+function chatList(){
+  if (S.demoMode) return { items:S.demoMessages.slice(-100).map(m => ({ m:m, pending:null })), preview:false };
+  const items = S.messages.slice(-120).map(m => ({ m:m, pending:null }));
+  const ids = new Set(S.messages.map(m => m.id));
+  for (const p of S.pendingTexts) {
+    if (ids.has(p.id)) continue;
+    items.push({ m:{ id:p.id, sender_id:S.nodeId, sender_name:S.nodeName, kind:'text', text:p.text, ts:p.ts }, pending:p, isTextPending:true });
+  }
+  for (const o of S.outbox) {
+    if (ids.has(o.id)) continue;
+    items.push({ m:{ id:o.id, sender_id:S.nodeId, sender_name:S.nodeName, kind:'sos', text:o.text, location:o.location, ts:o.ts }, pending:o, isSosPending:true });
+  }
+  items.sort((a,b) => (a.m.ts||0)-(b.m.ts||0));
+  return { items:items, preview:false };
+}
+function chatBodyHtml(){
+  const data = chatList();
+  if (!data.items.length) {
+    return '<div class="empty"><b>' + (S.demoMode ? '演示房间已就绪' : (NET.phase === 'joined' ? '还没有消息' : '等待加入房间')) + '</b>' + (S.demoMode ? '发一条消息，演练主控会自动回复' : (NET.phase === 'joined' ? '发一条消息打个招呼吧' : '加入房间后会自动同步最近 50 条消息')) + '</div>';
+  }
+  return data.items.map(it => {
+    const m = it.m;
+    if (m.kind === 'system') return '<div class="sys">' + esc(m.text) + '</div>';
+    const mine = m.sender_id === S.nodeId || m.sender_id === 'me';
+    if (m.kind === 'official') return '<div class="bubble official"><div class="b-top"><span class="chip blue">官方通知</span><span class="b-name">' + esc(m.sender_name || '主控') + '</span><span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div>' + (m.ref_msg_id ? '<div class="b-foot">关联 SOS 告警 · 主控已人工确认</div>' : '') + '</div>';
+    if (m.kind === 'sos') {
+      let pendHtml = '';
+      if (it.isSosPending) {
+        const p = it.pending;
+        if (p.status === 'pending') pendHtml = '<div class="b-pending">⏳ 待补发 · 加入房间后自动发送' + (p.reason ? '（' + esc(p.reason) + '）' : '') + '</div>';
+        else pendHtml = '<div class="b-pending">📡 已发出 · 等待主控确认…' + (p.attempts > 1 ? '（第 ' + p.attempts + ' 次尝试）' : '') + (p.reason ? '（' + esc(p.reason) + '）' : '') + '</div>';
+      }
+      return '<div class="bubble sos"><div class="b-top"><span class="chip red">SOS · P0</span><span class="b-name">' + esc(m.sender_name) + '</span>' + (mine ? '<span class="b-me">我</span>' : '') + '<span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div>' + (m.location ? '<div class="b-foot">位置：' + esc(m.location) + '</div>' : '') + pendHtml + '</div>';
+    }
+    let pendHtml = '';
+    if (it.isTextPending) {
+      const p = it.pending;
+      if (p.status === 'sending') pendHtml = '<div class="b-pending">发送中…' + (p.attempts > 1 ? '（第 ' + p.attempts + ' 次尝试）' : '') + '</div>';
+      else pendHtml = '<div class="b-pending bad">✗ ' + esc(p.reason || '未送达') + '<button class="retry" data-act="retry-text" data-id="' + esc(p.id) + '">重发</button></div>';
+    }
+    return '<div class="bubble ' + (mine ? 'me' : 'them') + '"><div class="b-top"><span class="b-name">' + esc(m.sender_name || '分机') + '</span>' + (mine ? '<span class="b-me">我</span>' : '') + '<span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div>' + pendHtml + '</div>';
+  }).join('');
+}
+function refreshChatBody(toBottom){
+  const el = $('chatBody'); if (!el) return;
+  el.innerHTML = chatBodyHtml();
+  if (toBottom !== false) el.scrollTop = el.scrollHeight;
+}
+function updateChatChrome(){
+  // 仅更新禁言态 / 输入框可用性等与聊天相关的头部提示
+  if (UI.tab !== 'chat') return;
+  const hint = $('composerHint'), input = $('chatInput'), btn = $('sendBtn');
+  if (!hint || !input || !btn) return;
+  if (S.demoMode) { hint.className = 'composer-hint'; hint.textContent = '单机演示模式：消息仅保存在本机，演练主控会自动回复'; input.disabled = false; btn.disabled = false; input.placeholder = '输入消息，演练主控会回复…'; }
+  else if (NET.phase === 'joined' && S.muted) { hint.className = 'composer-hint warn'; hint.textContent = '你已被主控禁言：普通消息不可发送，SOS 求救仍可使用'; input.disabled = true; btn.disabled = true; input.placeholder = '已被禁言'; }
+  else if (NET.phase === 'joined') { hint.className = 'composer-hint'; hint.textContent = '已加入房间 · 消息由主控转发并确认送达'; input.disabled = false; btn.disabled = false; input.placeholder = '向房间发送消息…'; }
+  else if (NET.phase === 'waiting') { hint.className = 'composer-hint warn'; hint.textContent = '等待主控批准入群后才能发言'; input.disabled = true; btn.disabled = true; input.placeholder = '等待审批中…'; }
+  else if (NET.phase === 'kicked') { hint.className = 'composer-hint bad'; hint.textContent = '你已被移出房间，需重新申请入群后才能发言'; input.disabled = true; btn.disabled = true; input.placeholder = '已被移出房间'; }
+  else if (NET.phase === 'rejected') { hint.className = 'composer-hint bad'; hint.textContent = '入群申请被拒绝，暂时无法发言'; input.disabled = true; btn.disabled = true; input.placeholder = '申请被拒绝'; }
+  else { hint.className = 'composer-hint warn'; hint.textContent = '尚未加入房间，正在搜索主控…'; input.disabled = true; btn.disabled = true; input.placeholder = '加入房间后即可发言'; }
+}
+function viewChat(){
+  const online = S.demoMode ? 2 : (S.members || []).filter(m => m && m.online).length;
+  const total = S.demoMode ? 3 : (S.members || []).length;
+  let composerHint = '', disabled = false, placeholder = '向房间发送消息…';
+  if (S.demoMode) { composerHint = '单机演示模式：消息仅保存在本机，演练主控会自动回复'; placeholder = '输入消息，演练主控会回复…'; }
+  else if (NET.phase === 'joined' && S.muted) { composerHint = '你已被主控禁言：普通消息不可发送，SOS 求救仍可使用'; disabled = true; placeholder = '已被禁言'; }
+  else if (NET.phase === 'joined') { composerHint = '已加入房间 · 消息由主控转发并确认送达'; }
+  else if (NET.phase === 'waiting') { composerHint = '等待主控批准入群后才能发言'; disabled = true; placeholder = '等待审批中…'; }
+  else if (NET.phase === 'kicked') { composerHint = '你已被移出房间，需重新申请入群后才能发言'; disabled = true; placeholder = '已被移出房间'; }
+  else if (NET.phase === 'rejected') { composerHint = '入群申请被拒绝，暂时无法发言'; disabled = true; placeholder = '申请被拒绝'; }
+  else { composerHint = '尚未加入房间，正在搜索主控…'; disabled = true; placeholder = '加入房间后即可发言'; }
+  const hintCls = (S.muted && NET.phase === 'joined' && !S.demoMode) ? 'warn' : (NET.phase === 'kicked' || NET.phase === 'rejected' ? 'bad' : (NET.phase === 'waiting' || NET.phase === 'searching' ? 'warn' : ''));
+  const roomTitle = S.demoMode ? '演示房间' : (S.roomName || '尚未加入房间');
+  const roomSub = S.demoMode ? '单机演示 · 3 台模拟分机在线' : (S.roomId ? (S.roomId + ' · epoch ' + S.epoch + ' · 成员 ' + total + ' · 在线 ' + online) : '等待发现主控 · 节点 ' + S.nodeId);
+  return '<div class="chat-top"><div class="grow"><div class="h2">' + esc(roomTitle) + ' ' + (!S.demoMode && S.roomId ? '<span class="mono muted small">' + esc(S.roomId) + '</span>' : '') + '</div><div class="sub">' + esc(roomSub) + '</div></div>' + (S.demoMode ? '<span class="chip violet">演示</span>' : (S.muted ? '<span class="chip amber">已禁言</span>' : (NET.phase === 'joined' ? '<span class="chip green">已加入</span>' : '<span class="chip">' + phaseMeta().label + '</span>'))) + '</div>' +
+    '<div class="chat-body" id="chatBody">' + chatBodyHtml() + '</div>' +
+    '<div class="composer"><div class="composer-hint ' + hintCls + '" id="composerHint">' + esc(composerHint) + '</div><div class="composer-row"><input class="input" id="chatInput" type="text" maxlength="500" aria-label="房间消息" placeholder="' + esc(placeholder) + '" value="' + esc(UI.chatDraft) + '" ' + (disabled ? 'disabled' : '') + '><button class="btn primary" id="sendBtn" data-act="send" ' + (disabled ? 'disabled' : '') + '>发送</button></div></div>';
+}
+function sosStatusChip(st){
+  if (st === 'pending') return '<span class="chip amber">待补发</span>';
+  if (st === 'sent') return '<span class="chip blue">已发出 · 待主控确认</span>';
+  if (st === 'confirmed') return '<span class="chip green">主控已确认</span>';
+  return '<span class="chip">' + esc(st) + '</span>';
+}
+function viewSos(){
+  const remain = sosCooldownRemain();
+  const locs = LOCATIONS.map(l => '<button class="loc-chip ' + (UI.loc === l ? 'active' : '') + '" data-act="loc" data-id="' + esc(l) + '">' + esc(l) + '</button>').join('');
+  let html = '<div class="card red"><div class="row"><div class="grow"><div class="eyebrow" style="color:var(--red)">EMERGENCY · P0</div><div class="h2">紧急求救 SOS</div><div class="sub">按住 1.2 秒触发，提前松手取消；触发后冷却 10 秒。SOS 为 P0 最高优先级，不受禁言影响；离线时自动进入发件箱，联网后补发。演练模拟，不接入真实急救系统。</div></div></div>' +
+    '<div class="sos-stage"><div class="sos-ring ' + (remain > 0 ? 'cool' : '') + '" id="sosRing"><button class="sos-btn" id="sosBtn"><span class="big">SOS</span><span class="lbl" id="sosBtnLbl">' + (remain > 0 ? '冷却中 ' + remain + ' 秒' : '长按 1.2 秒') + '</span><span class="sub2" id="sosBtnSub">' + (remain > 0 ? '10 秒冷却后可再次触发' : '松开取消 · 冷却 10 秒') + '</span></button></div></div>' +
+    '<div class="sub" style="margin:2px 0 6px">预设位置（可选，便于主控定位）</div><div class="loc-chips">' + locs + '</div>' +
+    '<div style="margin-top:9px"><input class="input" id="sosNote" type="text" maxlength="120" aria-label="求救补充说明" placeholder="补充说明（可选）：如 3 楼 302 有老人" value="' + esc(UI.note) + '"></div>' +
+    '<div class="hint" style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6">' + (S.demoMode ? '当前：单机演示模式（将模拟主控确认）' : (NET.phase === 'joined' ? '当前：已加入房间，SOS 将直接发送给主控' : '当前：未加入房间，SOS 会先保存在本机发件箱，加入房间后自动补发')) + '</div></div>';
+  html += '<div class="sec"><div><div class="eyebrow">OUTBOX</div><div class="h2">我的求救记录 · ' + S.sosHistory.length + '</div></div>' + (S.outbox.length ? '<span class="chip amber">' + S.outbox.length + ' 条待送达</span>' : '') + '</div>';
+  if (!S.sosHistory.length) {
+    html += '<div class="card"><div class="empty"><b>还没有发出过 SOS</b>重要：本按钮在演练中会产生模拟求救记录，请勿当作真实报警工具</div></div>';
+  } else {
+    html += S.sosHistory.map(h => {
+      const o = S.outbox.find(x => x.id === h.id);
+      let extra = '';
+      if (h.status === 'pending') extra = '<div class="sos-hist-meta">尝试 ' + (o ? (o.attempts||0) : (h.attempts||0)) + ' 次 · ' + (h.reason || (o && o.reason) || '等待加入房间后自动补发') + '</div>';
+      else if (h.status === 'sent') extra = '<div class="sos-hist-meta">尝试 ' + (h.attempts||0) + ' 次 · 已送达主控，等待人工确认…</div>';
+      else if (h.status === 'confirmed') extra = '<div class="sos-hist-meta">主控确认时间 ' + fmtTime(h.confirmedAt || h.ts) + ' · 官方通知已广播</div>';
+      return '<div class="sos-hist ' + (h.status === 'confirmed' ? 'confirmed' : '') + '"><div class="sos-hist-title"><span class="chip red">SOS · P0</span>' + sosStatusChip(h.status) + '<span class="mono muted small" style="margin-left:auto">' + fmtTime(h.ts) + '</span></div><div class="sos-hist-text">' + esc(h.text) + (h.location ? ' · 位置：' + esc(h.location) : ' · 位置未提供') + '</div>' + extra + '</div>';
+    }).join('');
+  }
+  html += '<div class="card flat" style="margin-top:11px"><div class="eyebrow">NOTES</div><div class="guide" style="margin-top:4px">· 长按满 <b>1.2 秒</b> 才会触发，用于防止误触；进度环走满即触发。<br>· 触发后 <b>10 秒冷却</b>，避免重复轰炸房间；冷却结束后可再次求救。<br>· 即使被主控<b>禁言</b>，SOS 依然允许发送（协议层直接放行）。<br>· 未加入房间 / 与主控断线时，SOS 进入本机<b>发件箱</b>，重连后自动补发（主控按 msg_id 去重）。<br>· 主控在弹窗中确认后，会广播一条带 ref_msg_id 的官方通知，本页记录会变为「主控已确认」。</div></div>';
+  return html;
+}
+function optGate(){
+  const p = NATIVE.batteryPct, ch = !!NATIVE.charging, t = NATIVE.tempC;
+  if (!S.optIn) return { cls:'', text:'仅通信 · 未开启算力贡献', detail:'关闭开关后本机只保留收发消息与 SOS，不参与任何算力贡献。', chip:'' };
+  if (p != null && p <= 20 && !ch) return { cls:'red', text:'stop_compute · 仅保留通信', chip:'red', detail:'硬门槛：电量 ' + p + '% ≤ 20% 且未充电 → 停止算力贡献（stop_compute），聊天与 SOS 保持可用。' };
+  if (t != null && t >= 45) return { cls:'amber', text:'降级 · 温度过高', chip:'amber', detail:'硬门槛：温度 ' + t + '°C ≥ 45°C → 降低算力贡献（降级 L1+），通信优先。' };
+  return { cls:'green', text:'可贡献算力（通信优先）', chip:'green', detail:'当前电量/温度满足门槛；实际调度由主控 Planner 决定，本机只上报“愿意贡献算力”。' };
+}
+function viewDevice(){
+  const p = NATIVE.batteryPct, ch = !!NATIVE.charging, t = NATIVE.tempC;
+  const gate = optGate();
+  const rttTxt = NET.rttMs == null ? '—' : NET.rttMs + ' ms';
+  const connTxt = S.demoMode ? '单机演示' : phaseMeta().label;
+  let html = '<div class="card ' + (gate.cls === 'red' ? 'red' : gate.cls === 'amber' ? 'amber' : 'green') + '"><div class="eyebrow" style="color:var(--green)">MY DEVICE</div><div class="h2">' + esc(S.nodeName) + ' <span class="mono muted small">' + esc(S.nodeId) + '</span></div>' +
+    '<div class="big-batt" style="margin-top:10px"><span class="num">' + (p == null ? '—' : p) + '</span><span class="unit">% ' + (ch ? '· 充电中 ⚡' : '· 未充电') + '</span><span class="grow"></span><span class="chip ' + (gate.chip || '') + '">' + esc(gate.text) + '</span></div>' +
+    '<div class="bar ' + battCls(p) + '"><i style="width:' + (p == null ? 0 : p) + '%"></i></div>' +
+    '<div class="devgrid"><div class="devbox"><div class="k">温度</div><div class="v">' + (t == null ? '—' : t) + '<small>°C</small></div></div><div class="devbox"><div class="k">网络往返 RTT</div><div class="v">' + (NET.rttMs == null ? '—' : NET.rttMs) + '<small>ms</small></div></div><div class="devbox"><div class="k">连接状态</div><div class="v" style="font-size:14px">' + esc(connTxt) + '</div></div><div class="devbox"><div class="k">房间 epoch</div><div class="v" style="font-size:14px">' + (S.roomId ? esc(S.roomId) + ' · ' + S.epoch : '—') + '</div></div></div></div>';
+  html += '<div class="card"><div class="row"><div class="grow"><div class="eyebrow">COMPUTE OPT-IN</div><div class="h2">贡献闲置算力</div><div class="sub">' + esc(gate.detail) + '</div></div><button class="switch ' + (S.optIn ? 'on' : '') + '" data-act="toggle-optin" role="switch" aria-checked="' + (S.optIn ? 'true' : 'false') + '" aria-label="算力贡献开关"><i></i></button></div>' +
+    '<div class="hr"></div><div class="chips"><span class="chip ' + gate.chip + '">当前：' + esc(gate.text) + '</span><span class="chip">电量 ≤ 20% 且未充电 → stop_compute</span><span class="chip">温度 ≥ 45°C → 降级</span><span class="chip">通信永远优先</span></div>' +
+    '<div class="hint" style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6">开关状态随心跳上报给主控（仅意向，不执行远端任务）；本机端不运行大模型推理，算力贡献为协议与门槛逻辑的端侧演示。</div></div>';
+  html += '<div class="card"><div class="eyebrow">LINK &amp; DEVICE</div><div class="h2">连接与设备信息</div><div class="hr"></div><dl class="kv">' +
+    '<dt>主控</dt><dd>' + (S.demoMode ? '演练主控（本地模拟）' : (!NET.masterIp ? '未发现' : (NET.relayId ? esc(S.masterName || '主控') + '<br>经中继「' + esc(NET.relayName || '中继') + '」· ' + (NET.hops || 2) + ' 跳（中继地址 ' + esc(NET.relayIp || NET.masterIp) + '）' : esc(S.masterName || '主控') + '<br>' + esc(NET.masterIp) + ':' + (NET.masterPort || PORT)))) + '</dd>' +
+    '<dt>房间</dt><dd>' + (S.roomId ? esc(S.roomName) + ' · ' + esc(S.roomId) + ' · epoch ' + S.epoch : '—') + '</dd>' +
+    '<dt>本机 IP / UDP 端口</dt><dd>' + ((NATIVE.localIps && NATIVE.localIps.length) ? NATIVE.localIps.map(esc).join(', ') : '—') + ' / ' + (NATIVE.port || '—') + '</dd>' +
+    '<dt>UDP 状态</dt><dd>' + (NATIVE.udpReady ? '就绪' : '未就绪' + (NATIVE.udpError ? ' · ' + esc(NATIVE.udpError) : '')) + '</dd>' +
+    '<dt>上行链路</dt><dd>' + (S.demoMode ? '单机演示' : (NET.relayId ? '经中继「' + esc(NET.relayName || '中继') + '」· ' + (NET.hops || 2) + ' 跳 → 主控' : (NET.masterIp ? '直连主控' : '未连接'))) + '</dd>' +
+    '<dt>作为中继</dt><dd>' + (S.relayEnabled ? '已开启 · 正在帮助 ' + downstreamOnlineCount() + ' 台设备接入' : '已关闭（不影响自己使用）') + '</dd>' +
+    '<dt>世界频道</dt><dd>' + (S.demoMode ? '单机演示（模拟在线 ' + S.worldOnline + ' 人）' : (NET.worldOk ? '已自动加入（强制）· 附近 ' + (S.worldOnline || 0) + ' 人在线 / 共 ' + (S.worldTotal || 0) + ' 人' : '接入中…（消息本地排队）')) + '</dd>' +
+    '<dt>我的附近小群</dt><dd>' + (S.squad && S.squad.id ? esc(S.squad.name) + ' · 在线 ' + (S.squad.online || 0) + '/' + (S.squad.members || []).length + ' 人' : '等待自动编组（每组 ' + ((S.squad && S.squad.cap) || 6) + ' 人）') + '</dd>' +
+    '<dt>中继 / 世界端口</dt><dd>UDP ' + MESH_PORT + ' · ' + (NATIVE.meshReady ? '就绪' : '未就绪' + (NATIVE.meshError ? ' · ' + esc(NATIVE.meshError) : '')) + '</dd>' +
+    '<dt>最近收到主控包</dt><dd>' + (S.demoMode ? '演示模式' : (NET.lastRecv ? relTime(NET.lastRecv) : '—')) + '</dd>' +
+    '<dt>禁言状态</dt><dd>' + (S.muted ? '已禁言（SOS 仍可用）' : '正常') + '</dd>' +
+    '<dt>已入群成员</dt><dd>' + (S.demoMode ? '3 台（模拟）' : ((S.members || []).length ? S.members.length + ' 台（在线 ' + S.members.filter(m => m.online).length + '）' : '—')) + '</dd>' +
+    '<dt>机型 / Android</dt><dd>' + esc((((NATIVE.manufacturer || '') + ' ' + (NATIVE.model || '')).trim()) || '未知') + ' · Android ' + esc(NATIVE.android || '—') + '（API ' + esc(NATIVE.sdkInt || '—') + '）</dd>' +
+    '<dt>应用版本</dt><dd>ResilMesh 分机 v' + VERSION + '（分机包）</dd>' +
+    '</dl></div>';
+  return html;
+}
+function viewSettings(){
+  let html = '<div class="card"><div class="eyebrow">NODE</div><div class="h2">节点名称</div><div class="sub">显示在主控的待审批/分机列表、聊天和 SOS 告警中</div><div class="row" style="margin-top:9px"><input class="input" id="nameInput" type="text" maxlength="20" aria-label="节点名称" value="' + esc(UI.draftName !== '' ? UI.draftName : S.nodeName) + '" placeholder="例如：3号楼-张三"><button class="btn primary sm" data-act="save-name">保存</button></div></div>';
+  html += '<div class="card violet"><div class="eyebrow">MASTER ADDRESS</div><div class="h2">手动指定主控 IP</div><div class="sub">留空 = 自动广播发现主控；填了之后每次发现会同时发往该 IP 与 127.0.0.1 回环。<br>· 两台手机：填主控「分机」页显示的本机 IP（如 192.168.1.23）<br>· 同一台手机双开测试：填 <b style="color:var(--violet)">127.0.0.1</b></div><div class="row" style="margin-top:9px"><input class="input" id="ipInput" type="text" inputmode="decimal" maxlength="40" aria-label="主控 IP" value="' + esc(UI.draftIp !== '' ? UI.draftIp : S.manualIp) + '" placeholder="留空自动发现，或 192.168.1.23"><button class="btn primary sm" data-act="save-ip">保存</button></div><div class="btn-row" style="margin-top:9px"><button class="btn sm" data-act="use-loopback">填入 127.0.0.1（同机双开）</button><button class="btn sm" data-act="clear-ip">清空</button></div></div>';
+  html += '<div class="card"><div class="eyebrow">CONNECTION</div><div class="h2">连接控制</div><div class="sub">当前状态：' + esc(phaseMeta().label) + (NET.masterIp ? ' · 主控 ' + esc(NET.masterIp) + ':' + (NET.masterPort || PORT) : '') + (NET.discoverCount ? ' · 已发出发现 ' + NET.discoverCount + ' 次' : '') + '</div><div class="btn-row" style="margin-top:10px"><button class="btn sm primary" data-act="research">重新搜索主控</button><button class="btn sm" data-act="reapply">重新提交入群申请</button></div></div>';
+  html += '<div class="card ' + (S.demoMode ? 'violet' : '') + '"><div class="row"><div class="grow"><div class="eyebrow">DEMO MODE</div><div class="h2">单机演示模式</div><div class="sub">没有第二台设备时，模拟主控自动批准入群、自动回复聊天、自动确认 SOS。全部为本地模拟，不经过网络。</div></div><button class="switch ' + (S.demoMode ? 'on' : '') + '" data-act="toggle-demo" role="switch" aria-checked="' + (S.demoMode ? 'true' : 'false') + '" aria-label="单机演示模式"><i></i></button></div></div>';
+  html += '<div class="card"><div class="row"><div class="grow"><div class="eyebrow">RELAY NODE</div><div class="h2">作为中继（帮助更远设备接入）</div><div class="sub">开启后，附近搜索不到主控的设备会自动经你接入（UDP ' + MESH_PORT + '，最多 ' + RELAY_MAX_HOPS + ' 跳）；当前正在帮助 ' + downstreamOnlineCount() + ' 台设备。关闭只影响别人经你接入，不影响你自己使用世界频道与聊天。</div></div><button class="switch ' + (S.relayEnabled ? 'on' : '') + '" data-act="toggle-relay" role="switch" aria-checked="' + (S.relayEnabled ? 'true' : 'false') + '" aria-label="中继开关"><i></i></button></div></div>';
+  html += '<div class="card"><div class="row"><div class="grow"><div class="eyebrow">RELAY ONLY · TEST</div><div class="h2">仅经中继接入（测试用）</div><div class="sub">同网段下默认优先直连主控；打开此开关后本机忽略直连主控应答，强制寻找附近已接入的分机做中继（最多 ' + RELAY_MAX_HOPS + ' 跳）。用来在真机上验证「相邻远的设备通过其他设备连在一起」：3 台手机中 1 台主控、1 台先直连入群当邻居中继、第 3 台打开本开关即可看到「经中继 · 2 跳」。关闭后自动恢复直连。</div></div><button class="switch ' + (S.relayOnly ? 'on' : '') + '" data-act="toggle-relay-only" role="switch" aria-checked="' + (S.relayOnly ? 'true' : 'false') + '" aria-label="仅经中继接入"><i></i></button></div></div>';
+  html += '<div class="card"><div class="eyebrow">DATA</div><div class="h2">本地数据</div><div class="sub">节点身份、发件箱、求救记录、世界频道缓存与聊天记录保存在本机 WebView localStorage，不上传外网。重置后会生成新的节点 ID。</div><div class="btn-row" style="margin-top:10px"><button class="btn danger sm" data-act="reset-confirm-ask">重置本地数据</button></div></div>';
+  html += '<div class="card flat"><div class="eyebrow">ABOUT</div><div class="guide" style="margin-top:6px"><b>ResilMesh 分机 v' + VERSION + '</b> · 节点 <code>' + esc(S.nodeId) + '</code><br>本应用是 ResilMesh 应急兜底自组网平台的安卓端参考实现：在局域网内通过 UDP 47820 发现主控、申请入群、收发聊天与 SOS，并展示设备电量/温度门槛与算力贡献意向；打开即强制加入「世界频道」，每 6 人自动编为一个「附近小群」，并可通过 UDP 47900 作为中继帮助更远设备多跳接入。它不依赖互联网、不采集上传个人信息，也不接入真实急救系统。真实紧急情况请拨打当地急救电话。</div></div>';
+  return html;
+}
+function renderView(){
+  const view = $('view'); if (!view) return;
+  if (UI.tab === 'sos' && HOLD.active) { UI.dirty = true; return; }
+  const sameTab = UI._lastViewTab === UI.tab;
+  const prevScroll = view.scrollTop;
+  view.className = 'view' + ((UI.tab === 'chat' || UI.tab === 'world') ? ' view-chat' : '');
+  let html = '';
+  if (UI.tab === 'world') html = viewWorld();
+  else if (UI.tab === 'chat') html = viewChat();
+  else if (UI.tab === 'sos') html = viewSos();
+  else if (UI.tab === 'device') html = viewDevice();
+  else html = viewSettings();
+  view.innerHTML = html;
+  view.scrollTop = sameTab ? prevScroll : 0;
+  UI._lastViewTab = UI.tab;
+  if (UI.tab === 'world') {
+    const wbody = $('worldBody'); if (wbody) wbody.scrollTop = wbody.scrollHeight;
+  }
+  if (UI.tab === 'chat') {
+    const body = $('chatBody'); if (body) body.scrollTop = body.scrollHeight;
+    const inp = $('chatInput');
+    if (inp && document.activeElement && UI._chatWasFocused) { try { inp.focus(); } catch(e){} }
+    updateChatChrome();
+  }
+  if (UI.tab === 'sos') updateSosRingDom();
+  if (UI.tab === 'device') _deviceSig = deviceSig();
+  updateChrome(); renderTabbar();
+}
+let _deviceSig = '';
+function deviceSig(){
+  return [
+    S.demoMode ? 1 : 0, S.optIn ? 1 : 0, S.roomId, S.epoch, S.nodeName,
+    NET.phase, NET.relayId || '', NET.hops || 0, NET.rttMs == null ? '' : NET.rttMs, NET.masterIp || '',
+    NET.worldOk ? 1 : 0, S.worldOnline || 0, S.worldTotal || 0, S.squad && S.squad.id || '', S.squad ? (S.squad.online || 0) : '',
+    S.muted ? 1 : 0, S.relayEnabled ? 1 : 0, downstreamOnlineCount(),
+    NATIVE.batteryPct, NATIVE.charging ? 1 : 0, NATIVE.tempC, NATIVE.udpReady ? 1 : 0, NATIVE.udpError || '',
+    NATIVE.meshReady ? 1 : 0, NATIVE.meshError || '', NATIVE.port || '', (NATIVE.localIps || []).join(','),
+    NATIVE.model || '', NATIVE.manufacturer || '', NATIVE.android || '', NATIVE.sdkInt || ''
+  ].join('|');
+}
+function updateDeviceLive(){
+  // 设备页只在数据确有变化时才重建 DOM，避免每 500ms 全量重绘
+  if (UI.tab !== 'device' || UI.maskOpen) return;
+  const sig = deviceSig();
+  if (sig !== _deviceSig) { _deviceSig = sig; renderView(); }
+}
+function messageChanged(autoScroll){
+  if (UI.tab === 'world') refreshWorldBody(autoScroll !== false);
+  else if (UI.tab === 'chat') refreshChatBody(autoScroll !== false);
+  else if (UI.tab === 'sos') { /* 求救页状态由 renderAll 处理 */ }
+  renderTabbar(); updateChrome();
+}
+function renderAll(force){
+  if (UI.tab === 'sos' && HOLD.active) { UI.dirty = true; renderTabbar(); updateChrome(); return; }
+  renderView();
+}
+function switchTab(tab){
+  if (UI.tab === 'world') { const wi = $('worldInput'); if (wi) UI.worldDraft = wi.value; }
+  if (UI.tab === 'chat') { const inp = $('chatInput'); if (inp) UI.chatDraft = inp.value; }
+  if (UI.tab === 'sos') { const n = $('sosNote'); if (n) UI.note = n.value; }
+  if (UI.tab === 'settings') collectDrafts();
+  UI.tab = tab;
+  if (tab === 'world') worldUnreadClear();
+  renderView();
+  if (tab === 'device') renderView();
+}
+function collectDrafts(){
+  const n = $('nameInput'), ip = $('ipInput');
+  if (n) UI.draftName = n.value;
+  if (ip) UI.draftIp = ip.value;
+}
+
+/* ---------- 交互 ---------- */
+$('tabbar').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) switchTab(t.dataset.tab);
+});
+$('banner').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act;
+  if (act === 'research') doResearch();
+  else if (act === 'reapply') doReapply();
+  else if (act === 'goto-settings') switchTab('settings');
+});
+function doResearch(){
+  if (S.demoMode) { exitDemo(); return; }
+  resetLinkFields(); NET.rejectReason = '';
+  renderAll(true); sendDiscover();
+  toast('正在重新搜索主控…');
+}
+function doReapply(){
+  if (S.demoMode) { exitDemo(); return; }
+  resetLinkFields(); NET.kickedReason = ''; NET.rejectReason = '';
+  renderAll(true); sendDiscover();
+  toast('正在重新提交入群申请…');
+}
+$('view').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act, id = t.dataset.id || '';
+  if (act === 'world-send') { sendWorldText(); }
+  else if (act === 'world-seg') {
+    if (id === 'squad' && !(S.squad && S.squad.id)) { toast('附近小群尚未编组：接入世界频道后每 ' + ((S.squad && S.squad.cap) || 6) + ' 人自动编为一组'); return; }
+    UI.worldSeg = id; renderView();
+  }
+  else if (act === 'world-retry') { retryWorldPending(id); }
+  else if (act === 'toggle-relay') {
+    S.relayEnabled = !S.relayEnabled; save();
+    toast(S.relayEnabled ? '已开启中继：附近设备可经你接入' : '已关闭中继：不影响自己使用');
+    renderView();
+  }
+  else if (act === 'toggle-relay-only') {
+    S.relayOnly = !S.relayOnly; save();
+    resetLinkFields(); save();
+    toast(S.relayOnly ? '已开启仅经中继接入：正在寻找附近中继…' : '已关闭仅经中继接入：恢复优先直连');
+    renderAll(true);
+  }
+  else if (act === 'send') { sendText(); }
+  else if (act === 'loc') { UI.loc = (UI.loc === id) ? '' : id; renderView(); }
+  else if (act === 'retry-text') {
+    const p = S.pendingTexts.find(x => x.id === id); if (!p) return;
+    if (!S.demoMode && (NET.phase !== 'joined' || S.muted)) { toast(NET.phase === 'waiting' ? '等待主控批准入群后才能发送' : '当前无法发送消息'); return; }
+    p.tsFresh = true; transmitText(p); messageChanged(true);
+  }
+  else if (act === 'toggle-optin') {
+    S.optIn = !S.optIn; save();
+    if (S.demoMode) { renderView(); toast(S.optIn ? '已开启算力贡献（演示）' : '已关闭算力贡献（仅通信）'); return; }
+    if (NET.phase === 'joined') sendHeartbeat(); else if (NET.phase === 'waiting') sendJoin();
+    renderView(); toast(S.optIn ? '已开启算力贡献，随心跳上报主控' : '已关闭算力贡献（仅通信），随心跳上报主控');
+  }
+  else if (act === 'save-name') {
+    const inp = $('nameInput'); const v = sanitize(inp ? inp.value : '', 20);
+    if (!v) { toast('名称不能为空'); return; }
+    S.nodeName = v; UI.draftName = ''; save();
+    if (!S.demoMode) { if (NET.phase === 'joined') sendHeartbeat(); else if (NET.phase === 'waiting') sendJoin(); }
+    toast('节点名称已保存'); renderAll(true);
+  }
+  else if (act === 'save-ip') {
+    const inp = $('ipInput'); const v = sanitize(inp ? inp.value : '', 64).replace(/\s+/g,'');
+    if (v && !/^[0-9a-zA-Z.:-]+$/.test(v)) { toast('IP 格式不正确'); return; }
+    S.manualIp = v; UI.draftIp = ''; save();
+    toast(v ? '已保存主控地址：' + v + '，开始重新搜索' : '已清空手动地址，使用自动发现');
+    if (!S.demoMode) doResearch();
+  }
+  else if (act === 'use-loopback') {
+    S.manualIp = '127.0.0.1'; UI.draftIp = ''; save();
+    toast('已填入 127.0.0.1（同机双开测试）');
+    if (!S.demoMode) doResearch(); else renderView();
+  }
+  else if (act === 'clear-ip') {
+    S.manualIp = ''; UI.draftIp = ''; save(); toast('已清空手动地址');
+    if (!S.demoMode) doResearch(); else renderView();
+  }
+  else if (act === 'research') { doResearch(); }
+  else if (act === 'reapply') { doReapply(); }
+  else if (act === 'toggle-demo') { if (S.demoMode) exitDemo(); else enterDemo(); }
+  else if (act === 'reset-confirm-ask') {
+    UI.maskOpen = true;
+    $('sheet').innerHTML = '<div class="sheet-title">重置本地数据？</div><div class="sheet-sub">将清空本机的节点身份、发件箱、求救记录与聊天缓存，并生成新的节点 ID。主控那边会保留旧的成员记录，需要主控在「分机」页移出旧节点或重置。</div><div class="btn-row"><button class="btn danger grow" data-act="reset-do">确认重置</button><button class="btn" data-act="close-mask">取消</button></div>';
+    $('mask').classList.add('show');
+  }
+  else if (act === 'reset-do') {
+    try { localStorage.removeItem(STORE_KEY); } catch(err) {}
+    location.reload();
+  }
+  else if (act === 'close-mask') { closeMask(); }
+});
+$('mask').addEventListener('click', e => {
+  if (e.target === $('mask')) { closeMask(); return; }
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  if (t.dataset.act === 'close-mask') closeMask();
+  else if (t.dataset.act === 'reset-do') { try { localStorage.removeItem(STORE_KEY); } catch(err) {} location.reload(); }
+});
+function closeMask(){ UI.maskOpen = false; $('mask').classList.remove('show'); }
+$('view').addEventListener('input', e => {
+  const t = e.target; if (!t) return;
+  if (t.id === 'worldInput') UI.worldDraft = t.value;
+  else if (t.id === 'chatInput') UI.chatDraft = t.value;
+  else if (t.id === 'sosNote') UI.note = t.value;
+  else if (t.id === 'nameInput') UI.draftName = t.value;
+  else if (t.id === 'ipInput') UI.draftIp = t.value;
+});
+$('view').addEventListener('focusin', e => { if (e.target && e.target.id === 'chatInput') UI._chatWasFocused = true; });
+$('view').addEventListener('focusout', e => { if (e.target && e.target.id === 'chatInput') UI._chatWasFocused = false; });
+$('view').addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'worldInput' && e.key === 'Enter') { e.preventDefault(); UI.worldDraft = e.target.value; sendWorldText(); }
+  else if (e.target && e.target.id === 'chatInput' && e.key === 'Enter') { e.preventDefault(); UI.chatDraft = e.target.value; sendText(); }
+});
+// SOS 长按按钮（事件委托，pointer 事件 + 触摸兜底）
+$('view').addEventListener('pointerdown', e => {
+  const btn = e.target.closest('#sosBtn'); if (!btn) return;
+  startHold(e);
+});
+$('view').addEventListener('pointerup', e => { if (HOLD.active) cancelHold(e); });
+$('view').addEventListener('pointercancel', e => { if (HOLD.active) cancelHold(e); });
+$('view').addEventListener('pointerleave', e => { if (HOLD.active && e.target && e.target.id === 'sosBtn') cancelHold(e); }, true);
+document.addEventListener('contextmenu', e => { if (e.target && e.target.closest && e.target.closest('#sosBtn')) e.preventDefault(); });
+
+window.__nativeBack = function(){
+  if (UI.maskOpen) { closeMask(); return true; }
+  if (UI.tab !== 'chat') { switchTab('chat'); return true; }
+  return false;
+};
+
+/* ---------- 启动 ---------- */
+refreshInfo();
+syncSystemBars();
+if (S.demoMode) { NET.phase = 'demo'; if (!S.demoMessages.length) { S.demoMode = false; enterDemo(); } }
+renderAll(true);
+onVisibleInterval(pollNative, 240);
+onVisibleInterval(scheduler, 400);
+onVisibleInterval(uiTick, 500);
+onVisibleInterval(() => { refreshInfo(); }, 1800);
+onVisibleInterval(() => { if (UI.tab === 'chat' && !S.demoMode) updateChatChrome(); }, 1500);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { refreshInfo(); updateChrome(); pollNative(); scheduler(); }
+});
+
+// 调试 / 自动化测试钩子
+window.__RM = {
+  version: VERSION,
+  state: () => S,
+  net: () => NET,
+  ui: UI,
+  handlePacket: handlePacket,
+  sendDiscover: sendDiscover, sendJoin: sendJoin, sendHeartbeat: sendHeartbeat, sendPing: sendPing,
+  triggerSos: triggerSos, sendText: sendText, flushOutbox: flushOutbox,
+  sendWorldText: sendWorldText, sendWorldJoin: sendWorldJoin, sendWorldHb: sendWorldHb, sendRelayDiscover: sendRelayDiscover,
+  relayReady: relayReady, downstream: () => DOWNSTREAM,
+  enterDemo: enterDemo, exitDemo: exitDemo, doResearch: doResearch, doReapply: doReapply,
+  switchTab: switchTab, renderAll: renderAll, pollNative: pollNative, scheduler: scheduler,
+  setState: (s) => { S = s; }, setNet: (n) => { NET = Object.assign(NET, n); }
+};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "api_key": {
+    "bad_secret_rejected": true,
+    "key_id_masked": "24m8…",
+    "plaintext_prefix": "rm_live_24m8tdzf…",
+    "verify_ok": true
+  },
+  "certificate": {
+    "crl_signature_ok": true,
+    "device_fingerprint": "90cc63c8bc9aba500215f34cefa5ae8d",
+    "error_after_revoke": "0x1009 cert_revoked",
+    "node_id": "phone-a",
+    "role": "responder",
+    "serial": 1,
+    "verify_ok_before_revoke": true
+  },
+  "chat_seal": {
+    "aad_epoch_mismatch_rejected": true,
+    "ciphertext_bytes": 52,
+    "opened_text": "A栋3单元2人被困，家里缺水",
+    "plaintext_chars": 14,
+    "roundtrip_ok": true,
+    "tamper_rejected": true
+  },
+  "room_key": {
+    "unwrap_ok": true,
+    "wrapped_ciphertext_bytes": 48,
+    "wrong_epoch_rejected": true
+  },
+  "scenario": "security",
+  "shamir": {
+    "insufficient_shares_rejected": true,
+    "recover_ok": true,
+    "threshold": 3,
+    "total": 5
+  }
+}

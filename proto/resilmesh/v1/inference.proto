@@ -1,0 +1,100 @@
+// 分布式推理与 RPC 调度消息（通道 3 / 4）。
+syntax = "proto3";
+
+package resilmesh.v1;
+
+import "resilmesh/v1/common.proto";
+
+// 0x0200 PlanPropose：主控向候选节点提议分片计划。
+message PlanPropose {
+  string plan_id = 1;
+  string model_id = 2;        // 例：Qwen3-4B-Instruct-Q4_K_M
+  uint32 total_layers = 3;
+  repeated StageAssignment stages = 4;
+  uint64 created_at_ms = 5;
+}
+
+message StageAssignment {
+  uint32 stage_index = 1;
+  string node_id = 2;
+  uint32 start_layer = 3;     // 含
+  uint32 end_layer = 4;       // 不含
+  uint32 layers = 5;
+  bool is_master = 6;
+}
+
+// 0x0201 StagePlan：节点应答接受 / 拒绝分片。
+message StagePlan {
+  string plan_id = 1;
+  uint32 stage_index = 2;
+  string node_id = 3;
+  bool accepted = 4;
+  string reason = 5;
+}
+
+// 0x0202 ShardLoad：加载分片（含哈希校验与进度）。
+message ShardLoad {
+  string plan_id = 1;
+  uint32 stage_index = 2;
+  string shard_path = 3;
+  string sha256 = 4;
+  uint32 progress_pct = 5;
+  bool done = 6;
+}
+
+// 0x0210 InferRequest：推理请求（文本已做注入过滤，messages 为不可信内容）。
+message InferRequest {
+  string request_id = 1;
+  string plan_id = 2;
+  repeated ChatTurn messages = 3;
+  uint32 max_tokens = 4;
+  float temperature = 5;
+  uint32 top_k = 6;
+  float top_p = 7;
+  uint32 seed = 8;
+}
+
+message ChatTurn {
+  string role = 1;   // system / user / assistant
+  string content = 2;
+}
+
+// 0x0211 InferToken：流式 token。
+message InferToken {
+  string request_id = 1;
+  uint32 token_id = 2;
+  string piece = 3;
+  bool first = 4;    // 第一个 token 时即可用于首 token 延迟统计
+  uint32 seq = 5;
+}
+
+// 0x0212 InferDone。
+message InferDone {
+  string request_id = 1;
+  uint32 completion_tokens = 2;
+  uint32 prompt_tokens = 3;
+  uint64 elapsed_ms = 4;
+  string finish_reason = 5; // stop / length / cancelled
+}
+
+// 0x0213 InferError。
+message InferError {
+  string request_id = 1;
+  ErrorCode code = 2;
+  string message = 3;
+  bool retryable = 4;
+}
+
+// 0x0220 RpcFrame：llama.cpp RPC 帧（P4 清道夫，受闸门与 TTL 约束）。
+message RpcFrame {
+  string plan_id = 1;
+  uint32 seq = 2;
+  bytes data = 3;
+  bool last = 4;
+}
+
+// 0x0221 RpcCredit：流控信用。
+message RpcCredit {
+  string plan_id = 1;
+  uint32 credits = 2;
+}

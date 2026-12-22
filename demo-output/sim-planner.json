@@ -1,0 +1,460 @@
+{
+  "degrade_matrix": [
+    {
+      "case": "仍有 2 个可用 worker",
+      "description": "重规划：在剩余节点上重新分片（≤10 s），会话在 token 边界恢复",
+      "level": "L1"
+    },
+    {
+      "case": "0 个 worker，主控可跑完整模型",
+      "description": "主控单机：主控内存足够时加载完整模型本地推理",
+      "level": "L2"
+    },
+    {
+      "case": "0 个 worker，主控不可跑完整，有备用小模型",
+      "description": "备用小模型：主控切换到已预加载的小模型（质量下降，AI 卡片标注）",
+      "level": "L3"
+    },
+    {
+      "case": "0 个 worker，无完整模型、无备用",
+      "description": "仅聊天：AI 不可用，API 返回 503 AI_UNAVAILABLE，求救 / 聊天照常",
+      "level": "L4"
+    }
+  ],
+  "estimator": {
+    "bottleneck": "lib-pc（62 ms / token，占 64%）",
+    "est_tok_per_sec": 10.37225378574458,
+    "memory": {
+      "cluster_layer_capacity": 224,
+      "headroom_pct": 58.730158730158735,
+      "local_feasible": true,
+      "master_free_mb": 6000.0,
+      "master_needed_mb": 3780.0,
+      "model_layers": 36
+    },
+    "model": "Qwen3-4B-Instruct-Q4_K_M",
+    "plan": {
+      "bottleneck_ms": 62.1518024691358,
+      "bottleneck_node": "lib-pc",
+      "bottleneck_share": 0.6446542684513432,
+      "est_tok_per_sec": 10.37225378574458,
+      "excluded": [
+        [
+          "tablet-c",
+          "电量 ≤ 20% 且未充电（L2 保护阈值）"
+        ],
+        [
+          "phone-d",
+          "温度 / 热状态触发保护（47°C, Serious）"
+        ],
+        [
+          "phone-e",
+          "未开启算力贡献"
+        ],
+        [
+          "phone-a",
+          "未入选 DP 最优方案（或不超过剩余层数需求）"
+        ],
+        [
+          "phone-b",
+          "未入选 DP 最优方案（或不超过剩余层数需求）"
+        ]
+      ],
+      "master_only_tps": 5.217391304347825,
+      "model": "Qwen3-4B-Instruct-Q4_K_M",
+      "notes": [
+        "共 2 个 stage（主控 + 1 个远端），满足最长路径最小化"
+      ],
+      "single_node": false,
+      "speedup_vs_master": 1.988015308934378,
+      "stages": [
+        {
+          "compute_ms": 9.25925925925926,
+          "end_layer": 2,
+          "index": 0,
+          "is_master": true,
+          "layers": 2,
+          "net_ms": 0.0,
+          "node_id": "master-pc",
+          "node_name": "指挥中心笔记本",
+          "score": 0.71,
+          "start_layer": 0
+        },
+        {
+          "compute_ms": 52.46913580246913,
+          "end_layer": 36,
+          "index": 1,
+          "is_master": false,
+          "layers": 34,
+          "net_ms": 9.682666666666666,
+          "node_id": "lib-pc",
+          "node_name": "李老师的笔记本",
+          "score": 0.72,
+          "start_layer": 2
+        }
+      ],
+      "total_ms_per_token": 96.41106172839505
+    },
+    "plan_error": null,
+    "quant_options": [
+      {
+        "note": "质量与速度平衡，8B 约 5.5 GB",
+        "quant": "Q5_K_M",
+        "scenario": "桌面核显 / 旧笔记本"
+      },
+      {
+        "note": "默认推荐；3B 约 2 GB、7B 约 4.5 GB",
+        "quant": "Q4_K_M",
+        "scenario": "手机 + 主控混合"
+      },
+      {
+        "note": "质量明显下降，评估器会提示",
+        "quant": "IQ4_XS / Q3_K_M 或换 1.5–3B 模型",
+        "scenario": "内存极紧"
+      },
+      {
+        "note": "KV 缓存按公式重算",
+        "quant": "Q4_K_M + q8_0 KV",
+        "scenario": "长上下文（≥ 8K）"
+      }
+    ],
+    "recommendations": [
+      "瓶颈节点 lib-pc 占 64%，建议减少其层数或更换节点"
+    ],
+    "risk": "green",
+    "risk_reasons": [
+      "内存余量 ≥ 20%，预估 tok/s ≥ 4，无高延迟节点"
+    ]
+  },
+  "estimator_after_worker_loss": {
+    "bottleneck": "phone-a（121 ms / token，占 78%）",
+    "est_tok_per_sec": 6.4584492399059075,
+    "memory": {
+      "cluster_layer_capacity": 138,
+      "headroom_pct": 58.730158730158735,
+      "local_feasible": true,
+      "master_free_mb": 6000.0,
+      "master_needed_mb": 3780.0,
+      "model_layers": 36
+    },
+    "model": "Qwen3-4B-Instruct-Q4_K_M",
+    "plan": {
+      "bottleneck_ms": 120.57667160493827,
+      "bottleneck_node": "phone-a",
+      "bottleneck_share": 0.7787383130772978,
+      "est_tok_per_sec": 6.4584492399059075,
+      "excluded": [
+        [
+          "tablet-c",
+          "电量 ≤ 20% 且未充电（L2 保护阈值）"
+        ],
+        [
+          "phone-d",
+          "温度 / 热状态触发保护（47°C, Serious）"
+        ],
+        [
+          "phone-e",
+          "未开启算力贡献"
+        ],
+        [
+          "phone-b",
+          "未入选 DP 最优方案（或不超过剩余层数需求）"
+        ]
+      ],
+      "master_only_tps": 5.217391304347825,
+      "model": "Qwen3-4B-Instruct-Q4_K_M",
+      "notes": [
+        "共 2 个 stage（主控 + 1 个远端），满足最长路径最小化"
+      ],
+      "single_node": false,
+      "speedup_vs_master": 1.2378694376486326,
+      "stages": [
+        {
+          "compute_ms": 9.25925925925926,
+          "end_layer": 2,
+          "index": 0,
+          "is_master": true,
+          "layers": 2,
+          "net_ms": 0.0,
+          "node_id": "master-pc",
+          "node_name": "指挥中心笔记本",
+          "score": 0.71,
+          "start_layer": 0
+        },
+        {
+          "compute_ms": 104.93827160493827,
+          "end_layer": 36,
+          "index": 1,
+          "is_master": false,
+          "layers": 34,
+          "net_ms": 15.6384,
+          "node_id": "phone-a",
+          "node_name": "小林的 Mate60",
+          "score": 0.5429999999999999,
+          "start_layer": 2
+        }
+      ],
+      "total_ms_per_token": 154.8359308641975
+    },
+    "plan_error": null,
+    "quant_options": [
+      {
+        "note": "质量与速度平衡，8B 约 5.5 GB",
+        "quant": "Q5_K_M",
+        "scenario": "桌面核显 / 旧笔记本"
+      },
+      {
+        "note": "默认推荐；3B 约 2 GB、7B 约 4.5 GB",
+        "quant": "Q4_K_M",
+        "scenario": "手机 + 主控混合"
+      },
+      {
+        "note": "质量明显下降，评估器会提示",
+        "quant": "IQ4_XS / Q3_K_M 或换 1.5–3B 模型",
+        "scenario": "内存极紧"
+      },
+      {
+        "note": "KV 缓存按公式重算",
+        "quant": "Q4_K_M + q8_0 KV",
+        "scenario": "长上下文（≥ 8K）"
+      }
+    ],
+    "recommendations": [
+      "瓶颈节点 phone-a 占 78%，建议减少其层数或更换节点"
+    ],
+    "risk": "green",
+    "risk_reasons": [
+      "内存余量 ≥ 20%，预估 tok/s ≥ 4，无高延迟节点"
+    ]
+  },
+  "kv_cache_mb_4k": 576.0,
+  "loss_demo": {
+    "degrade_description": "重规划：在剩余节点上重新分片（≤10 s），会话在 token 边界恢复",
+    "degrade_level": "L1",
+    "master_can_run_full": true,
+    "remaining_workers": 2,
+    "removed": "lib-pc"
+  },
+  "model": {
+    "fixed_overhead_ms": 25.0,
+    "hidden_bytes": 5120.0,
+    "layers": 36,
+    "name": "Qwen3-4B-Instruct-Q4_K_M",
+    "per_layer_weight_mb": 62.5,
+    "weight_mb": 2500.0
+  },
+  "plan": {
+    "bottleneck_ms": 62.1518024691358,
+    "bottleneck_node": "lib-pc",
+    "bottleneck_share": 0.6446542684513432,
+    "est_tok_per_sec": 10.37225378574458,
+    "excluded": [
+      [
+        "tablet-c",
+        "电量 ≤ 20% 且未充电（L2 保护阈值）"
+      ],
+      [
+        "phone-d",
+        "温度 / 热状态触发保护（47°C, Serious）"
+      ],
+      [
+        "phone-e",
+        "未开启算力贡献"
+      ],
+      [
+        "phone-a",
+        "未入选 DP 最优方案（或不超过剩余层数需求）"
+      ],
+      [
+        "phone-b",
+        "未入选 DP 最优方案（或不超过剩余层数需求）"
+      ]
+    ],
+    "master_only_tps": 5.217391304347825,
+    "model": "Qwen3-4B-Instruct-Q4_K_M",
+    "notes": [
+      "共 2 个 stage（主控 + 1 个远端），满足最长路径最小化"
+    ],
+    "single_node": false,
+    "speedup_vs_master": 1.988015308934378,
+    "stages": [
+      {
+        "compute_ms": 9.25925925925926,
+        "end_layer": 2,
+        "index": 0,
+        "is_master": true,
+        "layers": 2,
+        "net_ms": 0.0,
+        "node_id": "master-pc",
+        "node_name": "指挥中心笔记本",
+        "score": 0.71,
+        "start_layer": 0
+      },
+      {
+        "compute_ms": 52.46913580246913,
+        "end_layer": 36,
+        "index": 1,
+        "is_master": false,
+        "layers": 34,
+        "net_ms": 9.682666666666666,
+        "node_id": "lib-pc",
+        "node_name": "李老师的笔记本",
+        "score": 0.72,
+        "start_layer": 2
+      }
+    ],
+    "total_ms_per_token": 96.41106172839505
+  },
+  "plan_after_worker_loss": {
+    "bottleneck_ms": 120.57667160493827,
+    "bottleneck_node": "phone-a",
+    "bottleneck_share": 0.7787383130772978,
+    "est_tok_per_sec": 6.4584492399059075,
+    "excluded": [
+      [
+        "tablet-c",
+        "电量 ≤ 20% 且未充电（L2 保护阈值）"
+      ],
+      [
+        "phone-d",
+        "温度 / 热状态触发保护（47°C, Serious）"
+      ],
+      [
+        "phone-e",
+        "未开启算力贡献"
+      ],
+      [
+        "phone-b",
+        "未入选 DP 最优方案（或不超过剩余层数需求）"
+      ]
+    ],
+    "master_only_tps": 5.217391304347825,
+    "model": "Qwen3-4B-Instruct-Q4_K_M",
+    "notes": [
+      "共 2 个 stage（主控 + 1 个远端），满足最长路径最小化"
+    ],
+    "single_node": false,
+    "speedup_vs_master": 1.2378694376486326,
+    "stages": [
+      {
+        "compute_ms": 9.25925925925926,
+        "end_layer": 2,
+        "index": 0,
+        "is_master": true,
+        "layers": 2,
+        "net_ms": 0.0,
+        "node_id": "master-pc",
+        "node_name": "指挥中心笔记本",
+        "score": 0.71,
+        "start_layer": 0
+      },
+      {
+        "compute_ms": 104.93827160493827,
+        "end_layer": 36,
+        "index": 1,
+        "is_master": false,
+        "layers": 34,
+        "net_ms": 15.6384,
+        "node_id": "phone-a",
+        "node_name": "小林的 Mate60",
+        "score": 0.5429999999999999,
+        "start_layer": 2
+      }
+    ],
+    "total_ms_per_token": 154.8359308641975
+  },
+  "scenario": "planner",
+  "scores": [
+    {
+      "a": 0.9,
+      "c": 0.2,
+      "e": 1.0,
+      "eligible": true,
+      "gate_reason": null,
+      "idle": 0.75,
+      "l": 0.9875,
+      "node_id": "master-pc",
+      "s": 0.95,
+      "total": 0.71
+    },
+    {
+      "a": 0.75,
+      "c": 0.6,
+      "e": 0.3,
+      "eligible": true,
+      "gate_reason": null,
+      "idle": 0.7,
+      "l": 0.9775,
+      "node_id": "lib-pc",
+      "s": 0.88,
+      "total": 0.72
+    },
+    {
+      "a": 0.6,
+      "c": 0.3,
+      "e": 0.3,
+      "eligible": true,
+      "gate_reason": null,
+      "idle": 0.7,
+      "l": 0.715,
+      "node_id": "phone-a",
+      "s": 0.8,
+      "total": 0.5429999999999999
+    },
+    {
+      "a": 0.6,
+      "c": 0.25,
+      "e": 0.3,
+      "eligible": true,
+      "gate_reason": null,
+      "idle": 0.65,
+      "l": 0.595,
+      "node_id": "phone-b",
+      "s": 0.72,
+      "total": 0.48700000000000004
+    },
+    {
+      "a": 0.7,
+      "c": 0.26666666666666666,
+      "e": 0.3,
+      "eligible": false,
+      "gate_reason": "电量 ≤ 20% 且未充电（L2 保护阈值）",
+      "idle": 0.8,
+      "l": 0.755,
+      "node_id": "tablet-c",
+      "s": 0.7,
+      "total": 0.5509999999999999
+    },
+    {
+      "a": 0.6,
+      "c": 0.3333333333333333,
+      "e": 0.3,
+      "eligible": false,
+      "gate_reason": "温度 / 热状态触发保护（47°C, Serious）",
+      "idle": 0.7,
+      "l": 0.6625000000000001,
+      "node_id": "phone-d",
+      "s": 0.5,
+      "total": 0.4975
+    },
+    {
+      "a": 0.6,
+      "c": 0.36666666666666664,
+      "e": 0.3,
+      "eligible": false,
+      "gate_reason": "未开启算力贡献",
+      "idle": 0.8,
+      "l": 0.66,
+      "node_id": "phone-e",
+      "s": 0.7,
+      "total": 0.5469999999999999
+    }
+  ],
+  "slow_node": {
+    "flagged_at_token": 14,
+    "flagged_now": true,
+    "node_id": "phone-a",
+    "planned_ms": 30.0,
+    "slow_actual_ms": 78.0
+  }
+}

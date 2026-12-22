@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="icon" href="data:,">
+<title>ResilMesh 主控</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f2f7; --nav-bg:#ffffff; --card:#ffffff; --card-2:#f2f2f7; --field:#f2f2f7;
+  --label:#000000; --label-2:#3c3c43; --muted:#5c5c61; --placeholder:#66666b;
+  --stroke:rgba(60,60,67,.16); --stroke2:rgba(60,60,67,.26);
+  --fill:rgba(120,120,128,.14); --fill-strong:rgba(120,120,128,.24);
+  --accent:#007aff; --accent-fill:#0071ec; --accent-fill-active:#0061c9; --accent-text:#0062ce; --accent-tint:#e8f2ff;
+  --green:#1c7b36; --green-fill:#1c7b36; --green-tint:#e8f5ec;
+  --red:#c40012; --red-fill:#d70015; --red-fill-active:#b30011; --red-tint:#ffeceb;
+  --amber:#854e00; --amber-fill:#854e00; --amber-tint:#fff3df;
+  --blue:#005ec7; --blue-tint:#e8f2ff;
+  --violet:#4b3fae; --violet-fill:#4b3fae; --violet-tint:#efedff;
+  --cyan:#006673; --cyan-tint:#e5f5f8;
+  --bubble-them:#e9e9eb; --bubble-them-text:#000000;
+  --track:#e5e5ea;
+  --font:-apple-system,BlinkMacSystemFont,'HarmonyOS Sans SC','MiSans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#000000; --nav-bg:#0b0b0c; --card:#1c1c1e; --card-2:#2c2c2e; --field:#2c2c2e;
+    --label:#ffffff; --label-2:#d1d1d6; --muted:#a6a6ad; --placeholder:#9a9aa1;
+    --stroke:rgba(84,84,88,.65); --stroke2:rgba(120,120,128,.55);
+    --fill:rgba(120,120,128,.24); --fill-strong:rgba(120,120,128,.36);
+    --accent:#0a84ff; --accent-fill:#0974df; --accent-fill-active:#0867c6; --accent-text:#64b2ff; --accent-tint:#15283b;
+    --green:#4cd964; --green-fill:#23863c; --green-tint:#162d1d;
+    --red:#ff6961; --red-fill:#c4372f; --red-fill-active:#a62c26; --red-tint:#341b1b;
+    --amber:#ffb340; --amber-fill:#8a5100; --amber-tint:#352818;
+    --blue:#64d2ff; --blue-tint:#15283b;
+    --violet:#c3a6ff; --violet-fill:#5847bf; --violet-tint:#262043;
+    --cyan:#6bd9e6; --cyan-tint:#142c31;
+    --bubble-them:#2c2c2e; --bubble-them-text:#ffffff;
+    --track:#2c2c2e;
+  }
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--label);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea{font-family:inherit;color:inherit;font-size:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,.tab:focus-visible,.filter-chip:focus-visible,.loc-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::-webkit-scrollbar{width:0;height:0}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;min-height:56px;background:var(--nav-bg);border-bottom:1px solid var(--stroke);flex:none;position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--logo-bg,var(--accent-fill))}
+.logo svg{width:22px;height:22px}
+.brand-name{font-size:17px;font-weight:600;line-height:1.25;letter-spacing:-.1px}
+.brand-sub{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right{display:flex;align-items:center;gap:6px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--fill);color:var(--label-2);white-space:nowrap;line-height:1.3}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.pill.ok{color:var(--green);background:var(--green-tint)}
+.pill.bad{color:var(--red);background:var(--red-tint)}
+.pill.warn{color:var(--amber);background:var(--amber-tint)}
+.pill.violet{color:var(--violet);background:var(--violet-tint)}
+.pill.bad .dot{background:var(--red)}
+.pill.warn .dot,.pill .dot.warn{background:var(--amber)}
+.pill.violet .dot,.pill .dot.violet{background:var(--violet)}
+
+.banner{flex:none;align-items:center;gap:8px;padding:10px 16px;font-size:13px;line-height:1.45;border-bottom:1px solid var(--stroke);background:var(--card-2);color:var(--label)}
+.banner.ok,.banner.green{background:var(--green-tint)}
+.banner.warn,.banner.violet{background:var(--amber-tint)}
+.banner.bad,.banner.red{background:var(--red-tint)}
+.banner b{font-weight:600}
+.banner .grow{flex:1;min-width:0}
+
+.view{flex:1;min-height:0;overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.view.view-chat{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px;gap:10px}
+
+.tabbar{flex:none;display:flex;background:var(--nav-bg);border-top:1px solid var(--stroke);padding:4px 4px calc(4px + env(safe-area-inset-bottom));position:relative;z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 0 2px;color:var(--muted);font-size:11px;font-weight:500;position:relative;transition:color .15s ease}
+.tab .ico{width:48px;height:28px;display:grid;place-items:center;border-radius:9px;transition:background-color .15s ease}
+.tab svg{width:21px;height:21px}
+.tab.active{color:var(--accent-text);font-weight:600}
+.tab.active .ico{background:var(--accent-tint)}
+.tab .badge{position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--red-fill);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1;border:2px solid var(--nav-bg)}
+.tab .badge.amber{background:var(--amber-fill);color:#fff}
+.tab .badge.green{background:var(--green-fill);color:#fff}
+
+.card{border-radius:18px;padding:16px;background:var(--card);border:none;margin-bottom:12px}
+.card.flat{background:transparent;box-shadow:inset 0 0 0 1px var(--stroke)}
+.card.red{background:var(--red-tint)}
+.card.amber{background:var(--amber-tint)}
+.card.violet{background:var(--violet-tint)}
+.card.green{background:var(--green-tint)}
+.eyebrow{font-family:var(--font);font-size:11px;letter-spacing:.5px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.card.violet .eyebrow{color:var(--violet)}
+.card.red .eyebrow,.card.amber .eyebrow,.card.green .eyebrow{color:var(--muted)}
+.h2{font-size:17px;font-weight:600;letter-spacing:-.1px;line-height:1.3}
+.sub{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.sec{margin:20px 2px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.sec:first-child{margin-top:2px}
+.row{display:flex;align-items:center;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.mono{font-family:var(--mono);font-size:.92em}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.hr{height:1px;background:var(--stroke);margin:12px 0}
+.hint{font-size:12px;color:var(--muted);line-height:1.55}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--fill);color:var(--label-2);white-space:nowrap;line-height:1.45}
+.chip.red{color:var(--red);background:var(--red-tint)}
+.chip.amber{color:var(--amber);background:var(--amber-tint)}
+.chip.green{color:var(--green);background:var(--green-tint)}
+.chip.blue{color:var(--blue);background:var(--blue-tint)}
+.chip.violet{color:var(--violet);background:var(--violet-tint)}
+.chip.cyan{color:var(--cyan);background:var(--cyan-tint)}
+.card.red .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]),
+.card.amber .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]),
+.card.green .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]),
+.card.violet .chip:not([class*="red"]):not([class*="green"]):not([class*="amber"]):not([class*="blue"]):not([class*="violet"]){background:var(--card);color:var(--label-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--fill);color:var(--label);font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;transition:background-color .15s ease,opacity .15s ease}
+.btn:active{background:var(--fill-strong)}
+.btn.primary{background:var(--accent-fill);color:#fff}
+.btn.primary:active{background:var(--accent-fill-active)}
+.btn.green{background:var(--green-fill);color:#fff}
+.btn.danger{background:var(--red-fill);color:#fff}
+.btn.danger:active{background:var(--red-fill-active)}
+.btn.blue{background:var(--blue-tint);color:var(--blue)}
+.btn.sm{padding:0 13px;font-size:13px;border-radius:11px}
+.btn.xs{padding:0 12px;font-size:13px;border-radius:11px}
+.btn.block{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn:disabled{opacity:.42;cursor:default}
+
+.input{width:100%;min-width:0;min-height:44px;background:var(--field);border:none;border-radius:12px;padding:10px 12px;font-size:16px;color:var(--label);outline:none;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s ease}
+.input::placeholder{color:var(--placeholder);opacity:1}
+.input:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.input:disabled{opacity:.45}
+
+.kv{display:grid;grid-template-columns:88px 1fr;gap:9px 12px;font-size:13px}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{color:var(--label-2);font-size:13px;word-break:break-word;text-align:left;line-height:1.55}
+.list-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card-2);margin-top:8px;font-size:13px;color:var(--label-2);line-height:1.55}
+.list-item:first-child{margin-top:0}
+.list-item .num{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--accent-tint);color:var(--accent-text);margin-top:1px}
+.list-item code,.guide code{font-family:var(--mono);font-size:12px;background:var(--fill);padding:1px 5px;border-radius:5px;color:var(--label-2)}
+.guide{font-size:13px;color:var(--label-2);line-height:1.7}
+.guide b{color:var(--label);font-weight:600}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 10px;line-height:1.65}
+.empty b{display:block;color:var(--label);font-size:15px;font-weight:600;margin-bottom:4px}
+
+/* 聊天与频道 */
+.chat-top{flex:none;padding:14px 16px;border-radius:18px;background:var(--card);display:flex;align-items:center;gap:10px}
+.chat-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 1px;overscroll-behavior:contain}
+.chat-body > :first-child{margin-top:auto}
+.bubble{max-width:86%;padding:10px 12px 9px;border-radius:17px;font-size:15px;line-height:1.45;word-break:break-word;position:relative}
+.bubble.them{align-self:flex-start;background:var(--bubble-them);color:var(--bubble-them-text);border-bottom-left-radius:5px}
+.bubble.me{align-self:flex-end;background:var(--accent-fill);color:#fff;border-bottom-right-radius:5px}
+.bubble.official{align-self:stretch;max-width:100%;background:var(--card);box-shadow:inset 3px 0 0 var(--blue);border-radius:14px;padding:11px 13px}
+.bubble.sos{align-self:stretch;max-width:100%;background:var(--red-tint);border-radius:14px;padding:11px 13px}
+.b-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;margin-bottom:3px}
+.b-name{font-weight:600;font-size:12.5px}
+.b-me{font-size:11px;font-weight:600}
+.b-time{font-size:11px;margin-left:auto;color:var(--muted)}
+.bubble.me .b-time,.bubble.me .b-me{color:#fff}
+.bubble.them .b-top{color:var(--muted)}
+.b-foot{font-size:12px;color:var(--muted);margin-top:5px}
+.bubble.sos .b-time,.bubble.sos .b-me{color:var(--muted)}
+.b-pending{font-size:12px;margin-top:6px;padding-top:6px;border-top:1px solid var(--stroke);color:var(--amber);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.b-pending.bad{color:var(--red)}
+.b-pending .retry,.retry{min-height:44px;padding:0 12px;border-radius:11px;background:var(--fill);font-size:13px;font-weight:600;color:var(--label)}
+.sys{align-self:center;font-size:12px;color:var(--muted);background:transparent;padding:3px 10px;text-align:center;max-width:92%;line-height:1.5}
+.composer{flex:none;padding:10px;border-radius:18px;background:var(--card);border:none}
+.composer-row{display:flex;gap:8px;align-items:center}
+.composer-row .btn{flex:none;padding-left:18px;padding-right:18px}
+.composer-opts{display:flex;align-items:center;gap:8px;padding:0 2px 8px;flex-wrap:wrap}
+.composer-hint{padding:0 3px 8px;font-size:12px;color:var(--muted);line-height:1.5}
+.composer-hint.warn{color:var(--amber)}
+.composer-hint.bad{color:var(--red)}
+.world-bar{display:flex;flex-wrap:wrap;gap:8px;padding:2px 1px 0;flex:none}
+.world-presence{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 0;flex:none}
+.filter-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px;margin:0 -1px;flex:none}
+.filter-chip{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:22px;font-size:13px;font-weight:500;color:var(--label-2);background:var(--fill);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.filter-chip.active{background:var(--accent-fill);color:#fff;font-weight:600}
+.seg{display:inline-flex;padding:2px;border-radius:11px;background:var(--fill);gap:2px}
+.seg button{min-height:44px;padding:0 12px;border-radius:9px;font-size:13px;color:var(--label-2);font-weight:500;white-space:nowrap}
+.seg button.active{background:var(--card);color:var(--label);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* 弹层与提示 */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:16px}
+.mask.show{display:flex}
+.sheet{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;border-radius:20px;padding:18px;background:var(--card);border:none;color:var(--label)}
+.sheet-title{font-size:19px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:8px;line-height:1.3}
+.sheet-sub{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;padding:11px 16px;border-radius:13px;background:var(--label);color:var(--bg);font-size:13px;font-weight:500;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s ease;max-width:86vw;text-align:center;line-height:1.4}
+.toast.show{opacity:1;visibility:visible}
+
+/* 世界频道在线条 */
+.world-bar > *,.world-presence > *{flex:none;max-width:none}
+.chips .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.world-bar::-webkit-scrollbar,.world-presence::-webkit-scrollbar,.filter-bar::-webkit-scrollbar{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+@media (prefers-contrast:more){
+  :root{--stroke:var(--label-2)}
+  .card.flat{box-shadow:inset 0 0 0 2px var(--label-2)}
+}
+
+/* master */
+:root{--logo-bg:#0071ec}
+.banner{display:none}
+.banner.show{display:flex}
+
+/* 概览 KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi-grid.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{border-radius:16px;padding:14px;background:var(--card);position:relative;overflow:hidden}
+.kpi .k{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;line-height:1.35}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.4px;line-height:1.15;margin-top:6px;color:var(--label)}
+.kpi .v small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.kpi.cyan .v,.kpi.violet .v,.kpi.red .v,.kpi.amber .v,.kpi.green .v{color:var(--label)}
+.kpi.g4 .v{font-size:19px}
+.kpi.g4 .k{font-size:11px}
+.kpi.g4{padding:12px}
+
+/* 成员 */
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff;background:var(--accent-fill);position:relative}
+.avatar.g2{background:var(--green-fill)}
+.avatar.g3{background:var(--amber-fill)}
+.avatar.g4{background:var(--violet-fill)}
+.avatar .on{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--muted);border:2px solid var(--card)}
+.avatar .on.live{background:var(--green)}
+.mem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--stroke)}
+.mem:last-child{border-bottom:none;padding-bottom:0}
+.mem:first-child{padding-top:0}
+.mem-name{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
+.mem-meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;line-height:1.4}
+.batt{display:inline-flex;align-items:center;gap:4px}
+.batt i{display:inline-block;width:18px;height:10px;border-radius:3px;border:1px solid currentColor;position:relative;overflow:hidden}
+.batt i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p,50%);background:currentColor}
+.batt.low{color:var(--red)}
+.batt.mid{color:var(--amber)}
+.batt.hi{color:var(--green)}
+
+/* SOS 告警 */
+.alert-card{border-radius:14px;padding:12px 13px;background:var(--card);margin-top:8px}
+.alert-card:first-child{margin-top:0}
+.alert-card.confirmed{background:var(--green-tint)}
+.alert-card.ignored{background:var(--card);color:var(--muted)}
+.alert-title{font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap;line-height:1.4}
+.alert-text{font-size:15px;margin-top:6px;color:var(--label);line-height:1.5;word-break:break-word}
+.alert-card.confirmed .alert-text{color:var(--label)}
+.alert-card.ignored .alert-text{color:var(--muted)}
+.alert-meta{font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all}
+.card.red .alert-card,.card.amber .alert-card{background:var(--card)}
+
+/* 事件列表 */
+.cluster{display:flex;gap:12px;padding:14px 14px 14px 12px;border-radius:16px;background:var(--card);margin-bottom:10px}
+.cluster .bar{width:4px;border-radius:4px;flex:none;background:var(--fill-strong);align-self:stretch}
+.cluster.critical .bar{background:var(--red)}
+.cluster.high .bar{background:var(--amber)}
+.cluster.medium .bar{background:var(--accent)}
+.cluster.low .bar{background:var(--muted)}
+.cluster.rejected{background:var(--card)}
+.cluster.rejected .cluster-title,.cluster.rejected .cluster-sum,.cluster.rejected .cluster-meta{color:var(--muted)}
+.cluster-title{font-size:15px;font-weight:600;line-height:1.4}
+.cluster-sum{font-size:13px;color:var(--label-2);margin-top:5px;line-height:1.55}
+.cluster-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55;word-break:break-all}
+.cluster-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mem .btn.danger,.cluster-actions .btn.danger{background:var(--red-tint);color:var(--red)}
+.mem .btn.danger:active,.cluster-actions .btn.danger:active{background:var(--fill-strong)}
+
+/* 简报表格 */
+.sos-pulse{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:var(--red-tint);font-size:28px;flex:none}
+.brief{font-size:13px;color:var(--label-2);line-height:1.7}
+.brief h1{font-size:19px;color:var(--label);margin:2px 0 8px}
+.brief h2{font-size:15px;color:var(--label);margin:16px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--stroke)}
+.brief p{margin:6px 0}
+.brief ul{padding-left:18px;margin:4px 0}
+.brief li{margin:4px 0}
+.brief table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 12px}
+.brief th{text-align:left;color:var(--muted);font-weight:600;padding:6px 5px;border-bottom:1px solid var(--stroke);white-space:nowrap}
+.brief td{padding:6px 5px;border-bottom:1px solid var(--stroke);vertical-align:top;word-break:break-word}
+.brief blockquote{margin:8px 0;padding:9px 11px;border-left:3px solid var(--amber);background:var(--amber-tint);border-radius:0 9px 9px 0;font-size:12px;color:var(--label-2)}
+.brief code{font-family:var(--mono);font-size:12px;background:var(--fill);padding:1px 4px;border-radius:4px}
+.b-top .chip{font-size:11px;padding:2px 7px}
+.sheet .btn-row .grow{flex:1}
+
+@media (max-width:360px){
+  .kpi-grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view{padding-left:12px;padding-right:12px}
+  .top{padding-left:12px;padding-right:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.4"/><path d="M7.7 7.7a6 6 0 0 0 0 8.6M16.3 7.7a6 6 0 0 1 0 8.6"/><path d="M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg></div>
+      <div style="min-width:0">
+        <div class="brand-name">ResilMesh 主控</div>
+        <div class="brand-sub" id="brandSub">指挥中心 · hq-001</div>
+      </div>
+    </div>
+    <div class="top-right"><span class="pill ok" id="netPill"><span class="dot"></span>LAN</span></div>
+  </header>
+  <div class="banner" id="banner"></div>
+  <main class="view" id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+(function(){
+const VERSION = '0.4.1';
+const PORT = 47820;
+const MESH_PORT = 47900;
+const SQUAD_SIZE = 6;
+const WORLD_MAX = 200;
+const STORE_KEY = 'rm_master_v040';
+const NB = (typeof window !== 'undefined' && window.NativeBridge) ? window.NativeBridge : null;
+const CAT_ZH = { injured:'受伤', trapped:'被困', water_food_medicine:'缺水缺药', road_damaged:'道路损毁', building_damaged:'建筑受损', missing_person:'寻人', other:'其他求助', not_request:'非求助' };
+const SEV_ZH = { critical:'紧急', high:'高', medium:'中', low:'低' };
+const STATE_ZH = { PENDING:'待人工复核', CONFIRMED:'已人工确认', REJECTED:'已否决', EDITED:'已人工修改', DUPLICATE:'已标重复' };
+function sevRank(s){ return s === 'critical' ? 0 : s === 'high' ? 1 : s === 'medium' ? 2 : s === 'low' ? 3 : 9; }
+const SEED_CLUSTERS = [
+  { cluster_id:'inc_20261222_0006', title:'位置待核实建筑受损求助', category:'building_damaged', severity:'critical', area:'', people_count:null, summary:'位置待核实有建筑受损相关求助，共归并 1 条消息，最近一条时间 03:34:42。', source_msg_ids:['msg-0008'], first_seen_ts:1797881682000, last_seen_ts:1797881682000, confidence:0.76 },
+  { cluster_id:'inc_20261222_0004', title:'位置待核实受伤求助', category:'injured', severity:'critical', area:'', people_count:null, summary:'位置待核实有受伤相关求助，共归并 1 条消息，最近一条时间 03:31:12。', source_msg_ids:['msg-0005'], first_seen_ts:1797881472000, last_seen_ts:1797881472000, confidence:0.55 },
+  { cluster_id:'inc_20261222_0008', title:'D栋2单元被困求助', category:'trapped', severity:'high', area:'D栋2单元', people_count:null, summary:'D栋2单元有被困相关求助，共归并 1 条消息，最近一条时间 03:37:12。', source_msg_ids:['msg-0012'], first_seen_ts:1797881832000, last_seen_ts:1797881832000, confidence:0.62 },
+  { cluster_id:'inc_20261222_0007', title:'位置待核实寻人求助', category:'missing_person', severity:'high', area:'', people_count:null, summary:'位置待核实有寻人相关求助，共归并 1 条消息，最近一条时间 03:35:12。', source_msg_ids:['msg-0009'], first_seen_ts:1797881712000, last_seen_ts:1797881712000, confidence:0.69 },
+  { cluster_id:'inc_20261222_0005', title:'建设路道路损毁求助', category:'road_damaged', severity:'high', area:'建设路', people_count:null, summary:'建设路有道路损毁相关求助，共归并 1 条消息，最近一条时间 03:33:12。', source_msg_ids:['msg-0007'], first_seen_ts:1797881592000, last_seen_ts:1797881592000, confidence:0.76 },
+  { cluster_id:'inc_20261222_0003', title:'B栋5单元受伤求助', category:'injured', severity:'high', area:'B栋5单元', people_count:null, summary:'B栋5单元有受伤相关求助，共归并 1 条消息，最近一条时间 03:30:07。', source_msg_ids:['msg-0004'], first_seen_ts:1797881407000, last_seen_ts:1797881407000, confidence:0.62 },
+  { cluster_id:'inc_20261222_0001', title:'A栋3单元2人被困求助', category:'trapped', severity:'high', area:'A栋3单元', people_count:2, summary:'A栋3单元有2人被困相关求助，共归并 2 条消息，最近一条时间 03:27:12。', source_msg_ids:['msg-0002','msg-0003'], first_seen_ts:1797880932000, last_seen_ts:1797881232000, confidence:0.62 },
+  { cluster_id:'inc_20261222_0002', title:'C栋缺水缺粮缺药求助', category:'water_food_medicine', severity:'high', area:'C栋', people_count:null, summary:'C栋有缺水缺粮缺药相关求助，共归并 1 条消息，最近一条时间 03:25:12。', source_msg_ids:['msg-0006'], first_seen_ts:1797881112000, last_seen_ts:1797881112000, confidence:0.76 },
+  { cluster_id:'inc_20261222_0009', title:'E栋缺水缺粮缺药求助', category:'water_food_medicine', severity:'medium', area:'E栋', people_count:null, summary:'E栋有缺水缺粮缺药相关求助，共归并 1 条消息，最近一条时间 03:39:12。', source_msg_ids:['msg-0016'], first_seen_ts:1797881952000, last_seen_ts:1797881952000, confidence:0.55 }
+];
+
+const UI = { tab:'home', eventFilter:'all', chatDraft:'', chatOfficial:false, worldDraft:'', worldScope:'world', modal:null, lastSosModal:0 };
+let NATIVE = { mode:'master', localIps:[], udpReady:false, udpError:'', model:'', manufacturer:'', android:'', sdkInt:0, batteryPct:null, charging:false, tempC:null, port:PORT };
+let S = loadState();
+let sheets = [];
+let briefCache = '';
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.roomId) {
+        s.members = s.members || {};
+        s.messages = s.messages || [];
+        s.alerts = s.alerts || [];
+        s.clusters = (s.clusters && s.clusters.length) ? s.clusters : seedClusters();
+        s.seq = s.seq || 1;
+        s.worldMembers = s.worldMembers || {};
+        s.worldMessages = s.worldMessages || [];
+        s.squads = s.squads || [];
+        s.squadMessages = s.squadMessages || {};
+        return s;
+      }
+    }
+  } catch(e) {}
+  return freshState();
+}
+function seedClusters(){ return SEED_CLUSTERS.map(c => Object.assign({}, c, { review_state:'PENDING', review_log:[] })); }
+function freshState(){
+  const now = Date.now();
+  return {
+    masterName:'指挥中心-笔记本', roomId:'hq-001', roomName:'总指挥中心', epoch:1,
+    members:{}, seq:1, clusters:seedClusters(), alerts:[],
+    worldMembers:{}, worldMessages:[], squads:[], squadMessages:{},
+    messages:[
+      { id:'sys-init', kind:'system', text:'房间 hq-001 已创建（演示数据：2026-12-22 夜间施工仿真）', ts:now-65000, status:'sent' },
+      { id:'seed-official-1', room_id:'hq-001', sender_id:'master', sender_name:'指挥中心-笔记本', role:'Owner', kind:'official', priority:1, severity:'attention', ts:now-60000, status:'sent', text:'演练开始：请各分机测试普通聊天、长按 SOS 求救、禁言后仍可发 SOS，以及设备页的算力开关。' }
+    ]
+  };
+}
+function save(){
+  try {
+    if (S.messages.length > 200) S.messages = S.messages.slice(-200);
+    if (S.alerts.length > 60) S.alerts = S.alerts.slice(0, 60);
+    if (S.worldMessages && S.worldMessages.length > WORLD_MAX) S.worldMessages = S.worldMessages.slice(-WORLD_MAX);
+    if (S.squadMessages) { for (const k in S.squadMessages) { if (S.squadMessages[k].length > 100) S.squadMessages[k] = S.squadMessages[k].slice(-100); } }
+    localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  } catch(e) {}
+}
+
+/* ---------- 工具 ---------- */
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function uid(p){ return p + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random()*46656).toString(36); }
+function pad(n){ return n<10?'0'+n:''+n; }
+function fmtTime(ts){ const d = new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+function fmtClock(ts){ const d = new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function relTime(ts){ const s = Math.max(0, Math.floor((Date.now()-ts)/1000)); if (s<5) return '刚刚'; if (s<60) return s+' 秒前'; if (s<3600) return Math.floor(s/60)+' 分钟前'; return fmtClock(ts); }
+function sanitizeText(x, max){ let t = String(x==null?'':x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim(); return t.slice(0, max||500); }
+function cleanNum(v, min, max, dflt){ const n = Number(v); if (!isFinite(n)) return dflt; return Math.max(min, Math.min(max, n)); }
+function toast(msg){ const el = document.getElementById('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'), 1900); }
+function vibrate(ms){ try { if (NB && NB.cmd) NB.cmd(JSON.stringify({cmd:'vibrate', ms: ms||30})); else if (navigator.vibrate) navigator.vibrate(ms||30); } catch(e){} }
+function toastNative(msg){ try { if (NB && NB.cmd) NB.cmd(JSON.stringify({cmd:'toast', text: msg})); } catch(e){} }
+function onVisibleInterval(fn, ms){ return setInterval(() => { if (!document.hidden) fn(); }, ms); }
+function syncSystemBars(){
+  try {
+    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    if (window.NativeUi && window.NativeUi.setSystemBars) window.NativeUi.setSystemBars(dark ? 'dark' : 'light');
+  } catch(e){}
+}
+if (window.matchMedia) {
+  const _mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (_mq.addEventListener) _mq.addEventListener('change', syncSystemBars);
+  else if (_mq.addListener) _mq.addListener(syncSystemBars);
+}
+window.__syncSystemBars = syncSystemBars;
+
+
+/* ---------- Native 桥 ---------- */
+function refreshInfo(){
+  if (!NB) return;
+  try { const s = NB.info(); if (s) { const o = JSON.parse(s); NATIVE = Object.assign(NATIVE, o); } } catch(e){}
+}
+let RELAY_ENDPOINTS = {};   // relay node_id -> { ip, port }（最近一次 r_up 的房间 socket 来源）
+let WORLD_HOPS = {};         // node_id -> 经中继的跳数（由 r_up envelope 的 hop 字段得到）
+function parseVaddr(ip){
+  if (typeof ip === 'string' && ip.indexOf('r:') === 0) {
+    const p = ip.split(':');
+    if (p.length === 3 && p[1] && p[2]) return { relay:p[1], node:p[2] };
+  }
+  return null;
+}
+// 主控 → 分机的统一发送口：中继接入的分机用虚拟地址 r:<relayId>:<nodeId> 标识，
+// 真正发出时封装成 r_down 交给中继节点，再由中继送到目标分机的房间 socket。
+function sendRaw(obj, ip, port){
+  if (!NB || !NB.cmd) return false;
+  try {
+    const v = parseVaddr(ip);
+    if (v) {
+      const ep = RELAY_ENDPOINTS[v.relay];
+      if (!ep) return false;
+      NB.cmd(JSON.stringify({cmd:'send', sock:'room', ip: ep.ip, port: ep.port, data:{ t:'r_down', to:v.node, rid:uid('rd'), ttl:6, payload:obj }}));
+      return true;
+    }
+    NB.cmd(JSON.stringify({cmd:'send', sock:'room', ip: ip, port: port||PORT, data: obj})); return true;
+  } catch(e){ return false; }
+}
+function fmtAddr(ip, port){
+  const v = parseVaddr(ip);
+  if (v) { const rw = S.worldMembers && S.worldMembers[v.relay]; return '中继 ' + ((rw && rw.name) || v.relay); }
+  return ip ? ip + (port ? ':' + port : '') : '';
+}
+function pollNative(){
+  if (!NB || !NB.poll) return;
+  let raw; try { raw = NB.poll(); } catch(e){ return; }
+  if (!raw) return;
+  let arr; try { arr = JSON.parse(raw); } catch(e){ return; }
+  if (!Array.isArray(arr) || !arr.length) return;
+  let changed = false;
+  for (const ev of arr) {
+    if (ev && ev.ev === 'udp' && ev.data && typeof ev.data === 'object') {
+      try { handleUdp(ev.data, ev.from, ev.port); changed = true; } catch(e) { /* ignore malformed */ }
+    }
+  }
+  if (changed) afterInbound();
+}
+
+/* ---------- 主控协议 ---------- */
+function isOnline(m){ return m && m.status==='approved' && m.last_seen && (Date.now()-m.last_seen) < 7000; }
+function approvedMembers(){ return Object.values(S.members).filter(m => m.status==='approved'); }
+function pendingMembers(){ return Object.values(S.members).filter(m => m.status==='pending'); }
+function onlineApproved(){ return approvedMembers().filter(isOnline); }
+function openAlerts(){ return S.alerts.filter(a => a.status==='open'); }
+function publicMembers(){
+  return approvedMembers().map(m => ({ node_id:m.node_id, name:m.name, role:m.role||'Member', muted:!!m.muted, online:isOnline(m), battery:m.battery, charging:!!m.charging, temp_c:m.temp_c, opt_in:!!m.opt_in, joined_at:m.joined_at }));
+}
+function masterHere(){ return { t:'master_here', v:1, master_id:'master', master_name:S.masterName, room_id:S.roomId, room_name:S.roomName, epoch:S.epoch, require_approval:true, online:onlineApproved().length, ts:Date.now() }; }
+function ensureMember(d, from, port){
+  const id = sanitizeText(d.node_id, 32) || 'unknown';
+  let m = S.members[id];
+  const now = Date.now();
+  if (!m) {
+    m = S.members[id] = { node_id:id, name:'未命名分机', status:'pending', muted:false, role:'Member', joined_at:0, last_seen:0, ip:'', port:0, battery:null, charging:false, temp_c:null, opt_in:true, model:'', rtt_ms:null, join_count:0 };
+    m._new = true;
+  }
+  if (parseVaddr(from)) port = MESH_PORT; // 虚拟中继地址：用占位端口避免被“需要真实端口”的广播/历史过滤掉
+  m.ip = from || m.ip; m.port = port || m.port;
+  const nm = sanitizeText(d.name, 24); if (nm) m.name = nm;
+  if (d.battery != null) m.battery = Math.round(cleanNum(d.battery, 0, 100, 0));
+  if (d.charging != null) m.charging = !!d.charging;
+  if (d.temp_c != null) m.temp_c = Math.round(cleanNum(d.temp_c, 0, 120, 25)*10)/10;
+  if (d.opt_in != null) m.opt_in = !!d.opt_in;
+  if (d.model) m.model = sanitizeText(d.model, 40);
+  if (d.role && ['Member','Responder'].indexOf(d.role)>=0) m.role = d.role;
+  m.last_seen = now;
+  return m;
+}
+function sendJoinAck(m, status){
+  if (status === 'approved') {
+    // join_ack 只带精简成员列表，历史消息另用 msgs 分片发送，避免单包超过 UDP 安全大小（约 8KB）
+    const brief = approvedMembers().slice(0, 40).map(x => ({ node_id:x.node_id, name:x.name, online:isOnline(x), muted:!!x.muted }));
+    sendRaw({ t:'join_ack', status:'approved', epoch:S.epoch, muted:!!m.muted, room_id:S.roomId, room_name:S.roomName, members:brief, peer_count:onlineApproved().length }, m.ip, m.port);
+    sendHistoryTo(m);
+  } else if (status === 'rejected') {
+    sendRaw({ t:'join_ack', status:'rejected', epoch:S.epoch, reason:'主控已拒绝你的入群申请；如需重新申请，请让主控重置数据后再试' }, m.ip, m.port);
+  } else {
+    sendRaw({ t:'join_ack', status:'pending', epoch:S.epoch, room_id:S.roomId, room_name:S.roomName }, m.ip, m.port);
+  }
+}
+function utf8Len(str){ try { return unescape(encodeURIComponent(str)).length; } catch(e){ return str.length * 3; } }
+function sendHistoryTo(m){
+  if (!m.ip || !m.port) return;
+  const list = S.messages.slice(-50);
+  let batch = [], size = 60;
+  const flush = () => { if (batch.length) { sendRaw({ t:'msgs', msgs:batch }, m.ip, m.port); batch = []; size = 0; } };
+  for (const msg of list) {
+    const w = utf8Len(JSON.stringify(msg)) + 1;
+    if (size + w > 5200 && batch.length) flush();
+    batch.push(msg); size += w;
+    if (w > 6000) flush();
+  }
+  flush();
+}
+/* ---------- 强制世界频道 + 附近小群 + 中继接入 ---------- */
+function worldOnline(w){ return !!(w && w.last_seen && (Date.now() - w.last_seen) < 8000); }
+function onlineWorld(){ return Object.values(S.worldMembers).filter(worldOnline); }
+function worldPublicList(){
+  return Object.values(S.worldMembers).map(w => ({ node_id:w.node_id, name:w.name, online:worldOnline(w), hops:w.hops||1, relay:w.relay||'', squad:w.squad||'' }))
+    .sort((a,b) => (b.online?1:0)-(a.online?1:0) || (a.hops||1)-(b.hops||1));
+}
+function assignSquad(w){
+  let sq = null;
+  for (const q of S.squads) { if (q.members.length < SQUAD_SIZE) { sq = q; break; } }
+  if (!sq) { sq = { id:'sq-' + (S.squads.length + 1), name:(S.squads.length + 1) + '组', members:[] }; S.squads.push(sq); }
+  sq.members.push(w.node_id); w.squad = sq.id; return sq;
+}
+function worldEnsureSquad(w){
+  if (w.squad) { const q = S.squads.find(x => x.id === w.squad); if (q && q.members.indexOf(w.node_id) >= 0) return q; }
+  return assignSquad(w);
+}
+function squadPublic(sq){
+  const members = (sq.members || []).map(id => { const m = S.worldMembers[id]; return m ? { node_id:id, name:m.name, online:worldOnline(m), hops:m.hops||1, relay:m.relay||'' } : null; }).filter(Boolean);
+  return { id:sq.id, name:sq.name, cap:SQUAD_SIZE, online:members.filter(x => x.online).length, members:members };
+}
+function ensureWorldMember(d, from, port){
+  const id = sanitizeText(d.node_id, 32) || 'unknown';
+  let w = S.worldMembers[id];
+  const now = Date.now();
+  const v = parseVaddr(from);
+  if (!w) {
+    w = S.worldMembers[id] = { node_id:id, name:'附近用户', ip:'', port:0, first_seen:now, last_seen:0, hops:1, relay:'', model:'', squad:'' };
+  }
+  if (v) port = MESH_PORT; // 虚拟中继地址：占位端口，广播过滤只看 ip/port 是否齐全
+  w.ip = from || w.ip; w.port = port || w.port;
+  if (v) { w.relay = v.relay; w.hops = Math.max(2, Math.min(6, Number(WORLD_HOPS[id]) || 2)); }
+  else if (!w.relay) { w.hops = 1; }
+  const nm = sanitizeText(d.name, 24); if (nm) w.name = nm;
+  if (d.model) w.model = sanitizeText(d.model, 40);
+  w.last_seen = now;
+  worldEnsureSquad(w);
+  return w;
+}
+function sendWorldAck(w, full){
+  const sq = worldEnsureSquad(w);
+  const brief = worldPublicList().slice(0, 40);
+  sendRaw({ t:'world_ack', world_id:'world', world_name:'世界频道', epoch:1, online:onlineWorld().length, total:Object.keys(S.worldMembers).length, members:brief, squad:squadPublic(sq), ts:Date.now() }, w.ip, w.port);
+  if (!full) return;
+  sendWorldHistoryTo(w);
+  sendSquadHistoryTo(w, sq);
+}
+function chunkSend(list, wrap, targetIp, targetPort){
+  let batch = [], size = 60;
+  const flush = () => { if (batch.length) { sendRaw(wrap(batch), targetIp, targetPort); batch = []; size = 0; } };
+  for (const msg of list) {
+    const w = utf8Len(JSON.stringify(msg)) + 1;
+    if (size + w > 5200 && batch.length) flush();
+    batch.push(msg); size += w;
+    if (w > 6000) flush();
+  }
+  flush();
+}
+function sendWorldHistoryTo(w){
+  if (!w.ip) return;
+  chunkSend(S.worldMessages.slice(-50), msgs => ({ t:'world_msgs', msgs:msgs }), w.ip, w.port);
+}
+function sendSquadHistoryTo(w, sq){
+  if (!w.ip || !sq) return;
+  const list = (S.squadMessages[sq.id] || []).slice(-30);
+  chunkSend(list, msgs => ({ t:'squad_msgs', squad_id:sq.id, msgs:msgs }), w.ip, w.port);
+}
+function broadcastWorld(obj){
+  Object.values(S.worldMembers).forEach(w => { if (w.ip && w.port && worldOnline(w)) sendRaw(obj, w.ip, w.port); });
+}
+function broadcastWorldState(){
+  const st = { t:'world_state', online:onlineWorld().length, total:Object.keys(S.worldMembers).length, members:worldPublicList().slice(0, 40), ts:Date.now() };
+  Object.values(S.worldMembers).forEach(w => { if (w.ip && w.port) sendRaw(st, w.ip, w.port); });
+  if (typeof updateWorldPresenceDom === 'function') updateWorldPresenceDom();
+}
+function broadcastSquad(squadId, obj){
+  const sq = S.squads.find(q => q.id === squadId); if (!sq) return;
+  sq.members.forEach(id => { const w = S.worldMembers[id]; if (w && w.ip && w.port && worldOnline(w)) sendRaw(obj, w.ip, w.port); });
+}
+function onWorldHello(d, from, port, isJoin){
+  const id = sanitizeText(d.node_id, 32) || 'unknown';
+  const had = !!S.worldMembers[id];
+  const wasOn = had && worldOnline(S.worldMembers[id]);
+  const w = ensureWorldMember(d, from, port);
+  save();
+  sendWorldAck(w, isJoin);
+  if (!wasOn) {
+    toast(had ? (w.name + ' 重新接入世界频道') : ('附近用户加入世界频道：' + w.name));
+    broadcastWorldState();
+    if (UI.tab === 'world') renderAll();
+  }
+}
+
+function relay(obj, exceptId){
+  const seen = {};
+  approvedMembers().forEach(m => {
+    if (!m.ip || !m.port || m.node_id === exceptId) return;
+    const k = m.ip + ':' + m.port; if (seen[k]) return; seen[k] = 1;
+    sendRaw(obj, m.ip, m.port);
+  });
+}
+function sysMessage(text){
+  const msg = { id:uid('s'), kind:'system', text:text, ts:Date.now(), status:'sent' };
+  S.messages.push(msg); return msg;
+}
+function handleUdp(d, from, port){
+  const t = d && d.t;
+  if (!t) return;
+  // 中继上行：中继节点（或其链）把远端分机的原始报文封装成 r_up 送到主控房间端口
+  if (t === 'r_up') {
+    const relayId = sanitizeText(d.relay_id, 32) || 'relay';
+    RELAY_ENDPOINTS[relayId] = { ip: from, port: port };
+    const srcId = sanitizeText(d.from, 32);
+    if (!srcId || !d.payload || typeof d.payload !== 'object') return;
+    WORLD_HOPS[srcId] = Math.max(2, Math.min(6, Number(d.hop) || 2));
+    handleUdp(d.payload, 'r:' + relayId + ':' + srcId, 0);
+    return;
+  }
+  if (t === 'world_join' || t === 'world_hb') { onWorldHello(d, from, port, t === 'world_join'); return; }
+  if (t === 'world_chat') {
+    const w = ensureWorldMember(d, from, port);
+    const msgId = sanitizeText(d.msg_id, 64) || uid('w');
+    const text = sanitizeText(d.text, 500);
+    if (!text) { sendRaw({ t:'world_reject', msg_id:msgId, reason:'消息为空' }, w.ip, w.port); return; }
+    const dup = S.worldMessages.find(x => x.id === msgId);
+    if (dup) { sendRaw({ t:'world_msg', msg:dup }, w.ip, w.port); save(); return; }
+    const full = { id:msgId, world_id:'world', kind:'text', sender_id:w.node_id, sender_name:w.name, text:text, ts:Date.now(), hops:w.hops||1, relay:w.relay||'', status:'sent' };
+    S.worldMessages.push(full); save();
+    broadcastWorld({ t:'world_msg', msg:full });
+    if (UI.tab === 'world') { if (document.activeElement && document.activeElement.tagName === 'INPUT') refreshWorldBody(true); else renderView(); }
+    return;
+  }
+  if (t === 'squad_chat') {
+    const w = ensureWorldMember(d, from, port);
+    const sq = worldEnsureSquad(w);
+    const sid = sanitizeText(d.squad_id, 16);
+    if (sid && sid !== sq.id) { sendRaw({ t:'world_reject', msg_id:sanitizeText(d.msg_id, 64), reason:'你不在该小群' }, w.ip, w.port); return; }
+    const msgId = sanitizeText(d.msg_id, 64) || uid('w');
+    const text = sanitizeText(d.text, 500);
+    if (!text) return;
+    S.squadMessages[sq.id] = S.squadMessages[sq.id] || [];
+    const dup = S.squadMessages[sq.id].find(x => x.id === msgId);
+    if (dup) { sendRaw({ t:'squad_msg', msg:dup }, w.ip, w.port); save(); return; }
+    const full = { id:msgId, world_id:'world', squad_id:sq.id, kind:'text', sender_id:w.node_id, sender_name:w.name, text:text, ts:Date.now(), hops:w.hops||1, relay:w.relay||'', status:'sent' };
+    S.squadMessages[sq.id].push(full); save();
+    broadcastSquad(sq.id, { t:'squad_msg', msg:full });
+    if (UI.tab === 'world') { if (document.activeElement && document.activeElement.tagName === 'INPUT') refreshWorldBody(true); else renderView(); }
+    return;
+  }
+  if (t === 'r_disc' || t === 'r_offer' || t === 'r_attach' || t === 'r_attached' || t === 'r_down') {
+    return; // 主控不参与中继选举；r_* 只在设备之间（mesh 端口 47900）流转
+  }
+  if (t === 'discover' || t === 'probe') {
+    sendRaw(masterHere(), from, port);
+    return;
+  }
+  if (t === 'join') {
+    const m = ensureMember(d, from, port);
+    if (m._new || m.status === 'kicked') {
+      if (m._new) delete m._new;
+      m.status = 'pending'; m.joined_at = Date.now(); m.muted = false; m.join_count = (m.join_count||0)+1;
+      save(); toast('收到入群申请：' + m.name); vibrate(40);
+      sendJoinAck(m, 'pending');
+      return;
+    }
+    if (m.status === 'approved') {
+      sendJoinAck(m, 'approved');
+      toast(m.name + ' 已重新连接');
+    } else if (m.status === 'pending') {
+      sendJoinAck(m, 'pending');
+    } else if (m.status === 'rejected') {
+      sendJoinAck(m, 'rejected');
+    }
+    return;
+  }
+  if (t === 'hb') {
+    let m = S.members[d.node_id];
+    if (!m) {
+      m = ensureMember(d, from, port);
+      if (m._new) {
+        delete m._new; m.status = 'pending'; m.joined_at = Date.now(); m.join_count = (m.join_count||0)+1;
+        save(); toast('收到入群申请：' + m.name); vibrate(40);
+        sendJoinAck(m, 'pending');
+      }
+      return;
+    }
+    ensureMember(d, from, port);
+    if (m.status === 'approved') {
+      sendRaw({ t:'hb_ack', status:'approved', epoch:S.epoch, muted:!!m.muted, peer_count:onlineApproved().length, ts:Date.now() }, m.ip, m.port);
+    } else if (m.status === 'pending') {
+      sendRaw({ t:'join_ack', status:'pending', epoch:S.epoch }, m.ip, m.port);
+    } else if (m.status === 'rejected') {
+      sendRaw({ t:'join_ack', status:'rejected', epoch:S.epoch }, m.ip, m.port);
+    } else if (m.status === 'kicked') {
+      sendRaw({ t:'kicked', epoch:S.epoch, reason:'你已被移出房间，请重新申请加入' }, m.ip, m.port);
+    }
+    return;
+  }
+  if (t === 'ping') {
+    sendRaw({ t:'pong', ts:d.ts, epoch:S.epoch }, from, port);
+    return;
+  }
+  if (t === 'leave') {
+    const m = S.members[d.node_id]; if (m) { m.last_seen = 0; save(); }
+    return;
+  }
+  if (t === 'chat') {
+    const m = S.members[d.node_id];
+    const msg = d.msg || {};
+    const msgId = sanitizeText(msg.id, 64) || uid('unknown');
+    if (!m || m.status !== 'approved') {
+      sendRaw({ t:'reject', msg_id:msgId, code:'0x2002', code_name:'not_a_member', reason:'你尚未加入房间，消息未发送' }, from, port);
+      return;
+    }
+    m.ip = from || m.ip; m.port = port || m.port; m.last_seen = Date.now();
+    if (m.muted) {
+      sendRaw({ t:'reject', msg_id:msgId, code:'0x2003', code_name:'permission_denied', reason:'你已被主控禁言，普通消息不可发送；SOS 求救仍可使用' }, from, port);
+      return;
+    }
+    const text = sanitizeText(msg.text, 500);
+    if (!text) { sendRaw({ t:'reject', msg_id:msgId, code:'0x2004', code_name:'message_rejected', reason:'消息为空' }, from, port); return; }
+    const dup = S.messages.find(x => x.id === msgId && x.sender_id === m.node_id);
+    if (dup) { save(); sendRaw({ t:'msg', msg:dup }, m.ip, m.port); return; }
+    const full = { id:msgId, room_id:S.roomId, sender_id:m.node_id, sender_name:m.name, role:m.role||'Member', kind:'text', text:text, ts:Date.now(), priority:2, severity:'info', status:'sent' };
+    S.messages.push(full); save();
+    relay({ t:'msg', msg:full }, null);
+    return;
+  }
+  if (t === 'sos') {
+    const m = S.members[d.node_id];
+    const msg = d.msg || {};
+    const msgId = sanitizeText(msg.id, 64) || uid('sos');
+    if (!m || m.status !== 'approved') {
+      sendRaw({ t:'reject', msg_id:msgId, code:'0x2002', code_name:'not_a_member', reason:'你尚未加入房间，求救未送达；请检查连接后重试' }, from, port);
+      return;
+    }
+    m.ip = from || m.ip; m.port = port || m.port; m.last_seen = Date.now();
+    const dupSos = S.messages.find(x => x.id === msgId && x.sender_id === m.node_id);
+    if (dupSos) {
+      if (!S.alerts.some(a => a.msg_id === dupSos.id)) {
+        S.alerts.unshift({ id:uid('alert'), msg_id:dupSos.id, node_id:m.node_id, sender_name:m.name, text:dupSos.text, location:dupSos.location||'', ts:dupSos.ts, status:'open', confirmed_by_human:false });
+      }
+      save(); relay({ t:'msg', msg:dupSos }, null); renderAll();
+      return;
+    }
+    const text = sanitizeText(msg.text, 300) || 'SOS 紧急求助';
+    const loc = sanitizeText(msg.location, 30);
+    const full = { id:msgId, room_id:S.roomId, sender_id:m.node_id, sender_name:m.name, role:m.role||'Member', kind:'sos', text:text, location:loc, ts:Date.now(), priority:0, severity:'critical', status:'sent' };
+    S.messages.push(full);
+    const alert = { id:uid('alert'), msg_id:full.id, node_id:m.node_id, sender_name:m.name, text:text, location:loc, ts:full.ts, status:'open', confirmed_by_human:false };
+    S.alerts.unshift(alert); save();
+    relay({ t:'msg', msg:full }, null);
+    vibrate(120);
+    UI.lastSosModal = alert.id;
+    renderAll();
+    openSosModal(alert);
+    return;
+  }
+}
+
+function afterInbound(){
+  updateChrome();
+  if (UI.tab === 'chat') { refreshChatBody(true); }
+  else if (UI.tab === 'world') { if (document.activeElement && document.activeElement.tagName === 'INPUT') refreshWorldBody(true); else renderView(); }
+  else if (UI.tab === 'home' || UI.tab === 'network') { renderView(); }
+  else { renderTabbar(); }
+  // 若停留在事件页且有新的开放告警，刷新徽标即可
+}
+
+/* ---------- 主控操作 ---------- */
+function approveMember(id){
+  const m = S.members[id]; if (!m) return;
+  m.status = 'approved'; m.joined_at = Date.now(); m.muted = false; m.last_seen = Date.now();
+  sysMessage(m.name + ' 加入了房间');
+  save();
+  sendJoinAck(m, 'approved');
+  relay({ t:'msg', msg: S.messages[S.messages.length-1] }, null); // 成员会收到系统消息（便于统一历史）
+  toast('已批准 ' + m.name + ' 入群'); vibrate(35);
+  renderAll();
+}
+function rejectMember(id){
+  const m = S.members[id]; if (!m) return;
+  m.status = 'rejected'; save();
+  sendJoinAck(m, 'rejected');
+  toast('已拒绝 ' + m.name); renderAll();
+}
+function setMuted(id, muted){
+  const m = S.members[id]; if (!m || m.status !== 'approved') return;
+  m.muted = !!muted; save();
+  sendRaw({ t:'state', status:'approved', epoch:S.epoch, muted:m.muted, peer_count:onlineApproved().length }, m.ip, m.port);
+  const sys = sysMessage(m.name + (m.muted ? ' 已被禁言（SOS 求救不受限制）' : ' 已解除禁言'));
+  relay({ t:'msg', msg: sys }, null);
+  toast(m.name + (m.muted ? ' 已禁言' : ' 已解除禁言')); renderAll();
+}
+function kickMember(id){
+  const m = S.members[id]; if (!m || m.status !== 'approved') return;
+  m.status = 'kicked'; m.muted = false; m.kicked_at = Date.now();
+  S.epoch += 1; save();
+  sendRaw({ t:'kicked', epoch:S.epoch, reason:'你已被主控移出房间' }, m.ip, m.port);
+  approvedMembers().forEach(x => sendRaw({ t:'state', status:'approved', epoch:S.epoch, muted:!!x.muted, peer_count:onlineApproved().length }, x.ip, x.port));
+  const sys = sysMessage('已将 ' + m.name + ' 移出房间，房间 epoch 轮换为 ' + S.epoch);
+  relay({ t:'msg', msg: sys }, null);
+  toast('已移出 ' + m.name + ' · epoch → ' + S.epoch); vibrate(60); renderAll();
+}
+function sendMasterMessage(){
+  const input = document.getElementById('chatInput');
+  const text = sanitizeText(input ? input.value : UI.chatDraft, 500);
+  if (!text) { toast('请输入消息内容'); return; }
+  const official = !!UI.chatOfficial;
+  const msg = { id:uid('m'), room_id:S.roomId, sender_id:'master', sender_name:S.masterName, role:'Owner', kind: official ? 'official' : 'text', text:text, ts:Date.now(), priority: official ? 1 : 2, severity: official ? 'attention' : 'info', status:'sent' };
+  S.messages.push(msg); UI.chatDraft = ''; if (input) input.value = '';
+  save();
+  relay({ t:'msg', msg:msg }, null);
+  refreshChatBody(true); renderTabbar();
+  toast(official ? '官方通知已广播' : '消息已发送');
+}
+function setWorldScope(scope){
+  if (scope === 'world') UI.worldScope = 'world';
+  else if (S.squads.some(q => q.id === scope)) UI.worldScope = scope;
+  UI.worldDraft = '';
+  renderAll();
+}
+function sendWorldMsg(){
+  const input = document.getElementById('worldInput');
+  const text = sanitizeText(input ? input.value : UI.worldDraft, 500);
+  if (!text) { toast('请输入消息内容'); return; }
+  const scope = UI.worldScope;
+  if (scope === 'world') {
+    const msg = { id:uid('w'), world_id:'world', kind:'text', sender_id:'master', sender_name:S.masterName, text:text, ts:Date.now(), from_master:true, status:'sent' };
+    S.worldMessages.push(msg); save();
+    broadcastWorld({ t:'world_msg', msg:msg });
+    toast('已发到世界频道（附近所有接入设备）');
+  } else {
+    const sq = S.squads.find(q => q.id === scope);
+    if (!sq) { toast('该小群不存在'); return; }
+    const msg = { id:uid('w'), world_id:'world', squad_id:sq.id, kind:'text', sender_id:'master', sender_name:S.masterName, text:text, ts:Date.now(), from_master:true, status:'sent' };
+    (S.squadMessages[sq.id] = S.squadMessages[sq.id] || []).push(msg); save();
+    broadcastSquad(sq.id, { t:'squad_msg', msg:msg });
+    toast('已发到附近小群「' + sq.name + '」');
+  }
+  UI.worldDraft = ''; if (input) input.value = '';
+  refreshWorldBody(true); renderTabbar();
+}
+function confirmAlert(id, closeAfter){
+  const a = S.alerts.find(x => x.id === id); if (!a || a.status === 'confirmed') return;
+  a.status = 'confirmed'; a.confirmed_by_human = true; a.confirmed_at = Date.now();
+  const text = '【主控确认】已收到 ' + a.sender_name + ' 的 SOS 求救：「' + a.text + '」' + (a.location ? '（位置：' + a.location + '）' : '') + '。救援力量正在调派，请保持冷静、保存体力。注：本消息为演练模拟，不构成真实救援承诺。';
+  const official = { id:uid('official'), room_id:S.roomId, sender_id:'master', sender_name:S.masterName, role:'Owner', kind:'official', text:text, ts:Date.now(), priority:1, severity:'urgent', ref_msg_id:a.msg_id, status:'sent' };
+  S.messages.push(official); save();
+  relay({ t:'msg', msg:official }, null);
+  toast('已确认并广播官方通知'); vibrate(45);
+  if (closeAfter !== false) closeSheet();
+  renderAll();
+}
+function ignoreAlert(id){
+  const a = S.alerts.find(x => x.id === id); if (!a || a.status !== 'open') return;
+  a.status = 'ignored'; a.ignored_at = Date.now(); save();
+  toast('已忽略该告警'); closeSheet(); renderAll();
+}
+function reviewCluster(id, decision){
+  const c = S.clusters.find(x => x.cluster_id === id); if (!c || c.review_state !== 'PENDING') return;
+  c.review_state = decision === 'confirm' ? 'CONFIRMED' : 'REJECTED';
+  c.review_log = c.review_log || [];
+  c.review_log.push({ action: decision, operator: S.masterName, ts: Date.now() });
+  save(); toast(decision === 'confirm' ? '已人工确认事件' : '已否决事件'); vibrate(30); renderView();
+}
+
+/* ---------- 灾情简报 ---------- */
+function buildBrief(){
+  const now = new Date();
+  const clusters = S.clusters.slice().sort((a,b) => sevRank(a.severity) - sevRank(b.severity));
+  const pending = pendingMembers();
+  const open = openAlerts();
+  const online = onlineApproved();
+  const confirmed = S.clusters.filter(c => c.review_state === 'CONFIRMED').length;
+  const rejected = S.clusters.filter(c => c.review_state === 'REJECTED').length;
+  const st = c => (STATE_ZH[c.review_state] || c.review_state);
+  const lines = [];
+  lines.push('# 灾情简报（主控端 · 演练模拟）');
+  lines.push('');
+  lines.push('- 生成时间：' + now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()) + '（本机时间）');
+  lines.push('- 生成方式：规则兜底（规则生成，非AI 模型）· 标识：AI 辅助参考 · 需人工复核');
+  lines.push('- 房间：' + S.roomName + '（' + S.roomId + '）· epoch ' + S.epoch + ' · 在线分机 ' + online.length + '/' + approvedMembers().length + ' · 待审批 ' + pending.length);
+  lines.push('');
+  lines.push('## 一、总体概况');
+  lines.push('共 ' + S.clusters.length + ' 起事件（待复核 ' + (S.clusters.length - confirmed - rejected) + ' / 已确认 ' + confirmed + ' / 已否决 ' + rejected + '），开放 SOS 告警 ' + open.length + ' 条，房间消息 ' + S.messages.filter(m => m.kind !== 'system').length + ' 条。规则分类与归并结果均需人工复核，不构成生死、伤情或真假判断。');
+  lines.push('');
+  lines.push('## 二、事件与求助（按紧急度排序）');
+  lines.push('| 编号 | 类型 | 片区 / 人数 | 等级 | 复核状态 | 摘要 |');
+  lines.push('| --- | --- | --- | --- | --- | --- |');
+  for (const c of clusters) {
+    const area = (c.area || '位置待核实') + (c.people_count ? ' / ' + c.people_count + ' 人' : '');
+    lines.push('| ' + c.cluster_id + ' | ' + (CAT_ZH[c.category] || c.category) + ' | ' + area + ' | ' + (SEV_ZH[c.severity] || c.severity) + ' | ' + st(c) + ' | ' + String(c.summary).replace(/\|/g,'／') + ' |');
+  }
+  lines.push('');
+  lines.push('## 三、实时 SOS 告警（分机端发起的求救）');
+  if (!S.alerts.length) lines.push('- 本时段暂无分机 SOS 记录。');
+  for (const a of S.alerts) {
+    const s = a.status === 'open' ? '待主控确认' : a.status === 'confirmed' ? '已人工确认并广播（' + fmtTime(a.confirmed_at||a.ts) + '）' : '已忽略';
+    lines.push('- [' + s + '] ' + a.sender_name + '：' + String(a.text).replace(/\n/g,' ') + (a.location ? '（位置：' + a.location + '）' : '') + ' · 时间 ' + fmtTime(a.ts) + ' · msg_id `' + a.msg_id + '`');
+  }
+  lines.push('');
+  lines.push('## 四、分机设备状态');
+  if (!approvedMembers().length) lines.push('- 暂无已入群分机。');
+  else {
+    lines.push('| 分机 | 状态 | 电量 | 温度 | 算力贡献 | 禁言 |');
+    lines.push('| --- | --- | --- | --- | --- | --- |');
+    for (const m of approvedMembers()) {
+      lines.push('| ' + m.name + ' | ' + (isOnline(m) ? '在线' : '离线') + ' | ' + (m.battery==null?'—':m.battery + '%') + (m.charging?'（充电）':'') + ' | ' + (m.temp_c==null?'—':m.temp_c + '°C') + ' | ' + (m.opt_in ? '开启' : '关闭') + ' | ' + (m.muted ? '已禁言' : '正常') + ' |');
+    }
+  }
+  lines.push('');
+  lines.push('## 五、待办建议（供参考，需人工确认后执行）');
+  let n = 0;
+  for (const m of pending) { n++; lines.push((n) + '. 审批分机「' + m.name + '」的入群申请（' + m.node_id + '）。'); }
+  for (const a of open) { n++; lines.push((n) + '. 核实并处置 ' + a.sender_name + ' 的 SOS（' + (a.location || '位置未说明') + '）：确认后系统将广播官方通知。'); }
+  for (const c of clusters.filter(x => x.review_state === 'PENDING')) { n++; lines.push((n) + '. 人工复核事件「' + c.title + '」（' + c.cluster_id + '，来源 ' + (c.source_msg_ids||[]).length + ' 条消息）。'); }
+  if (!n) lines.push('1. 当前无待办事项，请保持通信值守。');
+  lines.push('');
+  lines.push('> ⚠️ 本轮预报由主控端基于本地规则与当前房间状态生成（规则生成，非AI 模型），所有结论均需人工复核。设备离线不代表人员遇险；系统不做生死、伤情、诊断或信息真假的最终判断，不自动派单。');
+  return lines.join('\n');
+}
+function mdToHtml(md){
+  const lines = String(md||'').split('\n');
+  const inline = t => esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  let html = '', open = null;
+  const close = () => { if (open==='ul') html+='</ul>'; else if (open==='p') html+='</p>'; else if (open==='q') html+='</blockquote>'; open=null; };
+  for (let i=0;i<lines.length;i++){
+    const line = lines[i];
+    if (/^\|/.test(line)) {
+      close(); const rows=[];
+      while (i<lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; } i--;
+      const cells = r => r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>inline(c.trim()));
+      let t = '<table><thead><tr>' + cells(rows[0]).map(c=>'<th>'+c+'</th>').join('') + '</tr></thead><tbody>';
+      for (let r=2;r<rows.length;r++) t += '<tr>' + cells(rows[r]).map(c=>'<td>'+c+'</td>').join('') + '</tr>';
+      html += t + '</tbody></table>'; continue;
+    }
+    if (line.startsWith('## ')) { close(); html += '<h2>'+inline(line.slice(3))+'</h2>'; continue; }
+    if (line.startsWith('# ')) { close(); html += '<h1>'+inline(line.slice(2))+'</h1>'; continue; }
+    if (line.startsWith('> ')) { if (open!=='q'){close();html+='<blockquote>';open='q';} html += inline(line.slice(2))+'<br>'; continue; }
+    if (/^- /.test(line)) { if (open!=='ul'){close();html+='<ul>';open='ul';} html += '<li>'+inline(line.slice(2))+'</li>'; continue; }
+    if (/^\d+\. /.test(line)) { close(); html += '<p>'+inline(line)+'</p>'; continue; }
+    if (!line.trim()) { close(); continue; }
+    if (open!=='p'){close();html+='<p>';open='p';} html += inline(line)+' ';
+  }
+  close(); return html;
+}
+function openBrief(){
+  briefCache = buildBrief();
+  openSheet('<div class="sheet-title">灾情简报</div><div class="sheet-sub">规则兜底生成 · 非AI 模型 · 数字来自当前房间状态与内置仿真事件</div><div class="brief">' + mdToHtml(briefCache) + '</div><div class="btn-row" style="margin-top:14px"><button class="btn primary grow" data-act="copy-brief">复制 Markdown</button><button class="btn" data-act="close-sheet">关闭</button></div>', {center:false});
+}
+
+/* ---------- 弹层 ---------- */
+function openSheet(html, opts){
+  opts = opts || {}; sheets.push(html);
+  const mask = document.getElementById('mask'); const sheet = document.getElementById('sheet');
+  sheet.innerHTML = html; mask.classList.toggle('center', !!opts.center); mask.classList.add('show');
+}
+function closeSheet(){ const m = document.getElementById('mask'); if (m) m.classList.remove('show'); sheets.pop(); }
+function openSosModal(alert){
+  if (!alert) return;
+  const html = '<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><div class="sos-pulse">🆘</div><div><div class="sheet-title" style="margin:0;color:var(--red)">收到 SOS 求救</div><div class="sheet-sub" style="margin:0">P0 最高优先级 · 分机长按 1.2 秒触发</div></div></div>' +
+    '<div class="alert-card" style="margin-bottom:10px"><div class="alert-title"><span class="chip red">SOS · P0</span><span>' + esc(alert.sender_name) + '</span><span class="mono muted small">' + fmtTime(alert.ts) + '</span></div><div class="alert-text">' + esc(alert.text) + '</div><div class="alert-meta">' + (alert.location ? '位置：' + esc(alert.location) + ' · ' : '') + 'msg_id ' + esc(alert.msg_id) + '</div></div>' +
+    '<div class="guide" style="margin-bottom:12px">确认后，主控将以<b>官方通知</b>形式向房间内所有分机广播「已收到并正在调派」，同时把该 SOS 标记为<b>已人工确认</b>。系统不会自动派单。</div>' +
+    '<div class="btn-row"><button class="btn danger grow" data-act="confirm-alert" data-id="' + esc(alert.id) + '">确认并广播官方通知</button><button class="btn" data-act="ignore-alert" data-id="' + esc(alert.id) + '">忽略</button></div>' +
+    '<div style="margin-top:8px"><button class="btn block" data-act="close-sheet">稍后处理</button></div>';
+  openSheet(html, {center:true});
+}
+
+/* ---------- 视图渲染 ---------- */
+const TABS = [
+  ['home','总览','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>'],
+  ['world','世界','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg>'],
+  ['events','事件','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9.5v4.5M12 17.2v.3"/></svg>'],
+  ['chat','聊天','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.6 0-3.1-.4-4.4-1.2L3 20l1.3-4.5A8.5 8.5 0 1 1 21 11.5z"/><path d="M8 10.5h8M8 14h5"/></svg>'],
+  ['network','分机','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg>'],
+  ['settings','设置','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>']
+];
+function renderTabbar(){
+  const open = openAlerts().length, pend = pendingMembers().length, won = onlineWorld().length;
+  document.getElementById('tabbar').innerHTML = TABS.map(([id,label,svg]) => {
+    let badge = '';
+    if (id==='world' && won) badge = '<span class="badge green">' + won + '</span>';
+    if (id==='events' && open) badge = '<span class="badge">' + open + '</span>';
+    if (id==='network' && pend) badge = '<span class="badge amber">' + pend + '</span>';
+    return '<button class="tab ' + (UI.tab===id?'active':'') + '" data-tab="' + id + '" aria-label="' + label + '"' + (UI.tab===id?' aria-current="page"':'') + '><span class="ico">' + svg + '</span><span>' + label + '</span>' + badge + '</button>';
+  }).join('');
+}
+function updateChrome(){
+  const pill = document.getElementById('netPill');
+  if (pill) {
+    if (NATIVE.udpReady) { pill.className = 'pill ok'; pill.innerHTML = '<span class="dot"></span>LAN :' + PORT; }
+    else { pill.className = 'pill bad'; pill.innerHTML = '<span class="dot"></span>UDP 异常'; }
+  }
+  const sub = document.getElementById('brandSub');
+  if (sub) sub.textContent = S.roomName + ' · ' + S.roomId + ' · epoch ' + S.epoch;
+  const banner = document.getElementById('banner');
+  if (banner) {
+    const pend = pendingMembers().length, open = openAlerts().length;
+    if (open > 0) { banner.className = 'banner show red'; banner.innerHTML = '<span>🆘</span><div class="grow"><b>' + open + ' 条 SOS 告警待确认</b></div><button class="btn xs danger" data-act="goto-events">查看</button>'; }
+    else if (pend > 0) { banner.className = 'banner show'; banner.innerHTML = '<span>⏳</span><div class="grow"><b>' + pend + ' 台分机等待审批入群</b></div><button class="btn xs primary" data-act="goto-home">去审批</button>'; }
+    else if (NATIVE.udpError) { banner.className = 'banner show red'; banner.textContent = 'UDP 启动失败：' + NATIVE.udpError; }
+    else banner.className = 'banner';
+  }
+}
+function localIpShort(){ const ip = (NATIVE.localIps && NATIVE.localIps[0]) || '0.0.0.0'; return ip; }
+function avatarClass(id){ let h = 0; for (let i=0;i<id.length;i++) h = (h*31 + id.charCodeAt(i)) & 0xffff; return 'g' + (1 + (h % 4)); }
+function avatarText(m){ const n = String(m.name || '').replace(/^分机[\-·\s]*/, ''); const t = n.replace(/[^0-9A-Za-z\u4e00-\u9fa5]/g, ''); return (t.slice(0, 2) || '?').toUpperCase(); }
+function batteryHtml(m){
+  if (m.battery == null) return '<span class="muted">电量未知</span>';
+  const cls = m.battery <= 20 ? 'low' : m.battery <= 40 ? 'mid' : 'hi';
+  return '<span class="batt ' + cls + '"><i style="--p:' + m.battery + '%"></i>' + m.battery + '%' + (m.charging?'⚡':'') + '</span>';
+}
+function memberRow(m, opts){
+  opts = opts || {};
+  const on = isOnline(m);
+  const st = m.status === 'approved' ? (on ? '<span class="chip green">在线</span>' : '<span class="chip">离线</span>') : m.status === 'pending' ? '<span class="chip amber">待审批</span>' : m.status === 'kicked' ? '<span class="chip red">已移出</span>' : '<span class="chip red">已拒绝</span>';
+  let actions = '';
+  if (m.status === 'pending') actions = '<div class="btn-row" style="margin-top:8px"><button class="btn sm green grow" data-act="approve" data-id="' + esc(m.node_id) + '">批准入群</button><button class="btn sm danger" data-act="reject" data-id="' + esc(m.node_id) + '">拒绝</button></div>';
+  else if (m.status === 'approved') {
+    actions = '<div class="btn-row" style="margin-top:7px">' + (m.muted ? '<button class="btn xs" data-act="unmute" data-id="' + esc(m.node_id) + '">解除禁言</button>' : '<button class="btn xs" data-act="mute" data-id="' + esc(m.node_id) + '">禁言</button>') + '<button class="btn xs danger" data-act="kick" data-id="' + esc(m.node_id) + '">移出房间（轮换 epoch）</button></div>';
+  }
+  return '<div class="mem"><div class="avatar ' + avatarClass(m.node_id) + '">' + esc(avatarText(m)) + '<span class="on ' + (on?'live':'') + '"></span></div><div class="grow"><div class="mem-name">' + esc(m.name) + ' ' + st + (m.muted?'<span class="chip amber">已禁言</span>':'') + (m.opt_in===false?'<span class="chip">未开算力</span>':'') + '</div><div class="mem-meta"><span>' + esc(m.node_id) + '</span>' + (parseVaddr(m.ip) ? '<span class="chip violet">经中继 ' + (WORLD_HOPS[m.node_id] || 2) + ' 跳</span>' : '') + batteryHtml(m) + '<span>' + (m.temp_c==null?'—':m.temp_c + '°C') + '</span>' + (m.ip?'<span>' + esc(fmtAddr(m.ip, m.port)) + '</span>':'') + (m.last_seen?'<span>' + (on ? '活跃 ' + relTime(m.last_seen) : '最后在线 ' + relTime(m.last_seen)) + '</span>':'') + '</div>' + actions + '</div></div>';
+}
+function viewHome(){
+  const online = onlineApproved(), pend = pendingMembers(), open = openAlerts();
+  const pendingClusters = S.clusters.filter(c => c.review_state === 'PENDING').length;
+  let html = '';
+  html += '<div class="card violet"><div class="row"><div class="grow"><div class="eyebrow">MASTER · ROOM ONLINE</div><div class="h2">' + esc(S.roomName) + ' <span class="mono muted small">' + esc(S.roomId) + ' · epoch ' + S.epoch + '</span></div><div class="sub">主控：' + esc(S.masterName) + ' · 局域网端口 UDP ' + PORT + '</div></div><span class="chip ' + (NATIVE.udpReady?'green':'red') + '">' + (NATIVE.udpReady?'主控运行中':'UDP 未就绪') + '</span></div></div>';
+  html += '<div class="kpi-grid">' +
+    '<div class="kpi cyan"><div class="k">在线分机</div><div class="v">' + online.length + '<small>/ ' + approvedMembers().length + ' 已入群</small></div><div class="s">' + (online.length ? '最近 7 秒有心跳' : '等待分机加入') + '</div></div>' +
+    '<div class="kpi amber"><div class="k">待审批 / 开放告警</div><div class="v">' + pend.length + '<small>待批</small> · ' + open.length + '<small>告警</small></div><div class="s">入群需主控批准 · SOS 需人工确认</div></div>' +
+    '<div class="kpi red"><div class="k">待复核事件</div><div class="v">' + pendingClusters + '<small>/ ' + S.clusters.length + ' 起</small></div><div class="s">规则生成，非AI 模型</div></div>' +
+    '<div class="kpi green"><div class="k">房间消息</div><div class="v">' + S.messages.filter(m => m.kind !== 'system').length + '<small>条</small></div><div class="s">G-Set 只增 · 新成员入群同步历史</div></div>' +
+  '</div>';
+  if (pend.length) {
+    html += '<div class="sec"><div><div class="eyebrow">JOIN REQUESTS</div><div class="h2">入群申请 · ' + pend.length + '</div></div></div><div class="card amber">' + pend.map(m => memberRow(m)).join('') + '</div>';
+  }
+  if (open.length) {
+    html += '<div class="sec"><div><div class="eyebrow">SOS ALERTS</div><div class="h2">待确认 SOS · ' + open.length + '</div></div><button class="btn xs" data-act="goto-events">全部告警</button></div>';
+    html += '<div class="card red">' + open.map(a => alertCard(a, true)).join('') + '</div>';
+  }
+  const allApproved = approvedMembers().sort((a,b) => (isOnline(b)?1:0)-(isOnline(a)?1:0));
+  html += '<div class="sec"><div><div class="eyebrow">MEMBERS</div><div class="h2">分机在线情况</div></div><button class="btn xs" data-act="goto-network">管理分机</button></div>';
+  html += '<div class="card">' + (allApproved.length ? allApproved.map(m => memberRow(m)).join('') : '<div class="empty"><b>还没有分机加入</b>在另一台手机安装「ResilMesh 分机」，连接同一 Wi-Fi 后会自动发现主控；也可以在分机设置里手动填写本机 IP（同一台手机可填 127.0.0.1）。</div>') + '</div>';
+  html += '<div class="sec"><div><div class="eyebrow">SIMULATION BASELINE</div><div class="h2">平台仿真基线（夜间施工）</div></div><span class="chip violet">规则兜底</span></div>' +
+    '<div class="kpi-grid g4">' +
+    '<div class="kpi green g4"><div class="k">推理吞吐</div><div class="v">10.37</div><div class="s">tok/s · 1.99×</div></div>' +
+    '<div class="kpi cyan g4"><div class="k">QoS P0 首包</div><div class="v">0 <small>ms</small></div><div class="s">200k 严格模式</div></div>' +
+    '<div class="kpi violet g4"><div class="k">归并事件</div><div class="v">9</div><div class="s">告警 3 · 疑似 2</div></div>' +
+    '<div class="kpi amber g4"><div class="k">网关契约</div><div class="v">6/6</div><div class="s">审计 3 条</div></div>' +
+    '</div>';
+  html += '<div class="hint" style="padding:0 4px 6px">⚠️ 本应用为离线演练与交互测试用途：SOS、告警与官方通知均为房间内模拟，不接入真实救援系统；AI 相关结论一律需人工复核。</div>';
+  return html;
+}
+function alertCard(a, compact){
+  const cls = a.status === 'open' ? '' : a.status === 'confirmed' ? ' confirmed' : ' ignored';
+  const st = a.status === 'open' ? '<span class="chip red">待主控确认</span>' : a.status === 'confirmed' ? '<span class="chip green">已确认并广播</span>' : '<span class="chip">已忽略</span>';
+  let actions = '';
+  if (a.status === 'open') actions = '<div class="cluster-actions"><button class="btn xs danger" data-act="confirm-alert" data-id="' + esc(a.id) + '">确认并广播</button><button class="btn xs" data-act="ignore-alert" data-id="' + esc(a.id) + '">忽略</button></div>';
+  return '<div class="alert-card' + cls + '"><div class="alert-title"><span>' + esc(a.sender_name) + '</span>' + st + '<span class="mono muted small" style="margin-left:auto">' + fmtTime(a.ts) + '</span></div><div class="alert-text">' + esc(a.text) + '</div><div class="alert-meta">' + (a.location ? '位置：' + esc(a.location) + ' · ' : '') + 'msg_id ' + esc(a.msg_id) + '</div>' + actions + '</div>';
+}
+function viewEvents(){
+  const filters = [['all','全部'],['PENDING','待复核'],['critical','紧急'],['CONFIRMED','已确认'],['REJECTED','已否决']];
+  let list = S.clusters.slice().sort((a,b) => sevRank(a.severity) - sevRank(b.severity));
+  if (UI.eventFilter === 'PENDING') list = list.filter(c => c.review_state === 'PENDING');
+  else if (UI.eventFilter === 'critical') list = list.filter(c => c.severity === 'critical');
+  else if (UI.eventFilter === 'CONFIRMED') list = list.filter(c => c.review_state === 'CONFIRMED');
+  else if (UI.eventFilter === 'REJECTED') list = list.filter(c => c.review_state === 'REJECTED');
+  let html = '<div class="card"><div class="row"><div class="grow"><div class="eyebrow">SITUATION · RULE-FALLBACK</div><div class="h2">规则兜底态势 · ' + S.clusters.length + ' 起事件</div><div class="sub">同类别 + 同片区 + 30 分钟内归并 · 规则生成，非AI 模型 · 需人工复核</div></div></div><div class="btn-row" style="margin-top:10px"><button class="btn primary sm grow" data-act="make-brief">生成灾情简报</button><button class="btn sm" data-act="goto-chat">去聊天室</button></div></div>';
+  html += '<div class="filter-bar">' + filters.map(([k,l]) => {
+    let n = k === 'all' ? S.clusters.length : k === 'PENDING' ? S.clusters.filter(c=>c.review_state==='PENDING').length : k === 'critical' ? S.clusters.filter(c=>c.severity==='critical').length : k === 'CONFIRMED' ? S.clusters.filter(c=>c.review_state==='CONFIRMED').length : S.clusters.filter(c=>c.review_state==='REJECTED').length;
+    return '<button class="filter-chip ' + (UI.eventFilter===k?'active':'') + '" data-act="filter" data-id="' + k + '">' + l + ' · ' + n + '</button>';
+  }).join('') + '</div>';
+  if (S.alerts.length) {
+    html += '<div class="sec" style="margin-top:4px"><div><div class="eyebrow">LIVE SOS ALERTS</div><div class="h2">实时 SOS 告警 · ' + S.alerts.length + '</div></div></div><div class="card">' + S.alerts.map(a => alertCard(a)).join('') + '</div>';
+  }
+  html += list.map(c => {
+    const area = (c.area || '位置待核实') + (c.people_count ? ' · ' + c.people_count + ' 人' : '');
+    const stChip = c.review_state === 'CONFIRMED' ? '<span class="chip green">已人工确认</span>' : c.review_state === 'REJECTED' ? '<span class="chip red">已否决</span>' : '<span class="chip amber">待人工复核</span>';
+    const sevClass = c.severity === 'critical' ? 'red' : c.severity === 'high' ? 'amber' : c.severity === 'medium' ? 'blue' : '';
+    let actions = '';
+    if (c.review_state === 'PENDING') actions = '<div class="cluster-actions"><button class="btn xs green" data-act="cluster-confirm" data-id="' + esc(c.cluster_id) + '">确认事件</button><button class="btn xs danger" data-act="cluster-reject" data-id="' + esc(c.cluster_id) + '">否决</button></div>';
+    else actions = '<div class="cluster-actions"><span class="chip">' + (c.review_state==='CONFIRMED'?'主控已确认':'主控已否决') + ' · 本地留痕</span></div>';
+    return '<div class="cluster ' + esc(c.severity) + (c.review_state==='REJECTED'?' rejected':'') + '"><div class="bar"></div><div class="grow"><div class="cluster-title">' + esc(c.title) + '</div><div class="chips" style="margin-top:5px"><span class="chip ' + sevClass + '">' + (SEV_ZH[c.severity]||c.severity) + '</span><span class="chip">' + (CAT_ZH[c.category]||c.category) + '</span><span class="chip">' + esc(area) + '</span><span class="chip">来源 ' + (c.source_msg_ids||[]).length + ' 条</span>' + stChip + '</div><div class="cluster-sum">' + esc(c.summary) + '</div><div class="cluster-meta">' + esc(c.cluster_id) + ' · 置信 ' + Number(c.confidence||0).toFixed(2) + ' · ' + (c.source_msg_ids||[]).map(esc).join(' · ') + '</div>' + actions + '</div></div>';
+  }).join('') || '<div class="card"><div class="empty"><b>该筛选下没有事件</b>切换上方筛选查看其他事件</div></div>';
+  html += '<div class="hint" style="padding:4px 4px 0">事件由规则引擎归并（同类别 + 同片区 + 30 分钟），置信度不足会标 uncertain；系统不做生死、伤情或信息真假判断。</div>';
+  return html;
+}
+function worldMessagesFor(scope){ if (scope === 'world') return S.worldMessages.slice(-120); return ((S.squadMessages[scope] || []).slice(-120)); }
+function worldMsgHtml(m){
+  if (m.kind === 'system') return '<div class="sys">' + esc(m.text) + '</div>';
+  const mine = m.sender_id === 'master';
+  const hopChip = (!mine && (m.hops || 1) > 1) ? '<span class="chip violet">经中继 ' + (m.hops || 1) + ' 跳</span>' : '';
+  return '<div class="bubble ' + (mine ? 'me' : 'them') + '"><div class="b-top"><span class="b-name">' + esc(m.sender_name || '附近用户') + '</span>' + (mine ? '<span class="b-me">主控</span>' : '') + hopChip + '<span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div></div>';
+}
+function worldBodyHtml(){
+  const ws = UI.worldScope;
+  const msgs = worldMessagesFor(ws);
+  if (!msgs.length) {
+    if (ws === 'world') return '<div class="empty"><b>世界频道还没有消息</b>打开「ResilMesh 分机」即自动加入这里（无需审批、不可退出）；附近越多人，频道越热闹。发一条消息试试。</div>';
+    const sq = S.squads.find(q => q.id === ws);
+    return '<div class="empty"><b>附近小群「' + esc(sq ? sq.name : '') + '」还没有消息</b>同组的分机会一起看到这里的消息。</div>';
+  }
+  return msgs.map(worldMsgHtml).join('');
+}
+function refreshWorldBody(toBottom){
+  const el = document.getElementById('worldBody'); if (!el) return;
+  el.innerHTML = worldBodyHtml();
+  if (toBottom !== false) el.scrollTop = el.scrollHeight;
+}
+function updateWorldPresenceDom(){
+  if (UI.tab !== 'world') return;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  renderView();
+}
+function viewWorld(){
+  const online = onlineWorld().length, total = Object.keys(S.worldMembers).length;
+  if (UI.worldScope !== 'world' && !S.squads.some(q => q.id === UI.worldScope)) UI.worldScope = 'world';
+  const ws = UI.worldScope;
+  const sq = ws === 'world' ? null : S.squads.find(q => q.id === ws);
+  const members = worldPublicList();
+  const onlineMembers = members.filter(m => m.online);
+  const relayOnline = onlineMembers.filter(m => m.relay).length;
+  const roster = onlineMembers.slice(0, 24).map(m => '<span class="chip ' + ((m.hops||1) > 1 ? 'violet' : 'green') + '">' + esc(m.name) + ' · ' + ((m.hops||1) > 1 ? '中继 ' + m.hops + ' 跳' : '直连') + ' · ' + esc((S.squads.find(q => q.id === m.squad) || {}).name || '—') + '</span>').join('');
+  let html = '<div class="chat-top"><div class="grow"><div class="h2">🌐 世界频道 <span class="chip violet">强制加入</span></div><div class="sub">附近 <b>' + online + '</b> 人在线 · 共 ' + total + ' 人接入 · 无需审批 · 不可退出 · 每 ' + SQUAD_SIZE + ' 人强制编成附近小群</div></div><span class="chip blue">WORLD</span></div>';
+  html += '<div class="world-bar"><button class="filter-chip ' + (ws === 'world' ? 'active' : '') + '" data-act="world-scope" data-id="world">🌐 世界频道 · ' + online + '</button>' + (S.squads.length ? S.squads.map(q => {
+    const on = q.members.filter(id => { const m = S.worldMembers[id]; return m && worldOnline(m); }).length;
+    return '<button class="filter-chip ' + (ws === q.id ? 'active' : '') + '" data-act="world-scope" data-id="' + esc(q.id) + '">👥 ' + esc(q.name) + ' · ' + on + '/' + q.members.length + '</button>';
+  }).join('') : '<span class="chip violet">👥 附近小群：等待自动编组（每 ' + SQUAD_SIZE + ' 人一组）</span>') + '</div>';
+  html += '<div class="world-presence">' + (roster || '<span class="chip">暂无设备接入 · 分机打开后自动出现在这里</span>') + (relayOnline ? '<span class="chip violet">中继接入 ' + relayOnline + ' 台</span>' : '') + '</div>';
+  html += '<div class="chat-body" id="worldBody">' + worldBodyHtml() + '</div>';
+  const hint = ws === 'world' ? ('发到世界频道 · 附近所有接入设备可见' + (online ? '（' + online + ' 人在线）' : '') + ' · 每 ' + SQUAD_SIZE + ' 人强制编为附近小群（不可退出）') : ('发到附近小群「' + (sq ? sq.name : '') + '」· 仅本组 ' + (sq ? sq.members.length : 0) + ' 人可见 · 强制编组');
+  html += '<div class="composer"><div class="composer-opts"><span class="hint" style="margin:0">' + esc(hint) + '</span></div><div class="composer-row"><input class="input" id="worldInput" type="text" maxlength="500" aria-label="世界频道消息" placeholder="' + (ws === 'world' ? '向世界频道发送消息…' : '向「' + esc(sq ? sq.name : '') + '」发送消息…') + '" value="' + esc(UI.worldDraft) + '"><button class="btn primary" data-act="world-send">发送</button></div></div>';
+  return html;
+}
+function viewChat(){
+  const online = onlineApproved().length, all = approvedMembers().length;
+  return '<div class="chat-top"><div class="grow"><div class="h2">' + esc(S.roomName) + ' <span class="mono muted small">' + esc(S.roomId) + '</span></div><div class="sub">已入群 ' + all + ' · 在线 ' + online + ' · epoch ' + S.epoch + ' · 身份：主控</div></div><span class="chip violet">Owner</span></div>' +
+    '<div class="chat-body" id="chatBody">' + chatBodyHtml() + '</div>' +
+    '<div class="composer"><div class="composer-opts"><div class="seg"><button class="' + (!UI.chatOfficial?'active':'') + '" data-act="chat-mode" data-id="text">普通消息</button><button class="' + (UI.chatOfficial?'active':'') + '" data-act="chat-mode" data-id="official">官方通知</button></div><span class="hint">' + (UI.chatOfficial ? '将以 P1 官方通知广播给所有分机' : '以主控身份发送到房间') + '</span></div><div class="composer-row"><input class="input" id="chatInput" type="text" maxlength="500" aria-label="房间消息" placeholder="' + (UI.chatOfficial ? '输入官方通知内容…' : '向房间发送消息…') + '" value="' + esc(UI.chatDraft) + '"><button class="btn primary" data-act="send">发送</button></div></div>';
+}
+function chatBodyHtml(){
+  const msgs = S.messages.slice(-120);
+  if (!msgs.length) return '<div class="empty"><b>还没有消息</b>发一条消息，或等待分机加入</div>';
+  return msgs.map(m => {
+    if (m.kind === 'system') return '<div class="sys">' + esc(m.text) + '</div>';
+    const mine = m.sender_id === 'master';
+    if (m.kind === 'official') return '<div class="bubble official"><div class="b-top"><span class="chip blue">官方通知</span><span class="b-name">' + esc(m.sender_name) + '</span><span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div>' + (m.ref_msg_id ? '<div class="b-foot">关联 SOS 告警 · 已人工确认</div>' : '') + '</div>';
+    if (m.kind === 'sos') return '<div class="bubble sos"><div class="b-top"><span class="chip red">SOS · P0</span><span class="b-name">' + esc(m.sender_name) + '</span><span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div>' + (m.location ? '<div class="b-foot">位置：' + esc(m.location) + '</div>' : '') + '</div>';
+    return '<div class="bubble ' + (mine?'me':'them') + '"><div class="b-top"><span class="b-name">' + esc(m.sender_name) + '</span>' + (mine?'<span class="b-me">主控</span>':'') + '<span class="b-time">' + fmtTime(m.ts) + '</span></div><div class="txt">' + esc(m.text) + '</div></div>';
+  }).join('');
+}
+function refreshChatBody(toBottom){
+  const el = document.getElementById('chatBody'); if (!el) return;
+  el.innerHTML = chatBodyHtml();
+  if (toBottom !== false) el.scrollTop = el.scrollHeight;
+}
+function viewNetwork(){
+  const pend = pendingMembers();
+  const list = Object.values(S.members).sort((a,b) => {
+    const rank = s => s==='approved'?0:s==='pending'?1:s==='kicked'?2:3;
+    return rank(a.status)-rank(b.status) || (a.joined_at||0)-(b.joined_at||0);
+  });
+  let html = '<div class="card violet"><div class="eyebrow">LAN MASTER</div><div class="h2">本机主控地址</div><div class="sub">分机与主控连同一 Wi-Fi 会自动发现；若路由器禁止广播，请在分机「设置 → 主控地址」手动填写下面的 IP。同一台手机双开测试可填 127.0.0.1。</div><div class="hr"></div><dl class="kv"><dt>本机 IP</dt><dd>' + (NATIVE.localIps && NATIVE.localIps.length ? NATIVE.localIps.map(esc).join('<br>') : '未获取到局域网 IP（请连接 Wi-Fi）') + '</dd><dt>UDP 端口</dt><dd>' + PORT + '（' + (NATIVE.udpReady?'已监听':'未就绪' + (NATIVE.udpError?' · ' + esc(NATIVE.udpError):'')) + '）</dd><dt>房间 / epoch</dt><dd>' + esc(S.roomId) + ' · epoch ' + S.epoch + '</dd><dt>入群策略</dt><dd>演练房间需主控逐台批准；<b>世界频道强制自动加入</b></dd><dt>世界频道</dt><dd>在线 ' + onlineWorld().length + ' / 共 ' + Object.keys(S.worldMembers).length + ' 人 · ' + S.squads.length + ' 个附近小群（每组 ≤ ' + SQUAD_SIZE + ' 人）</dd><dt>中继端口</dt><dd>UDP ' + MESH_PORT + '（' + (NATIVE.meshReady ? '已监听' : '未就绪' + (NATIVE.meshError ? ' · ' + esc(NATIVE.meshError) : '')) + '）· 直连不到主控的设备可经附近分机中继接入（最多 4 跳）</dd></dl></div>';
+  html += '<div class="sec"><div><div class="eyebrow">MEMBER MANAGEMENT</div><div class="h2">分机管理 · ' + list.length + ' 台</div></div><span class="chip">' + onlineApproved().length + ' 在线</span></div>';
+  html += '<div class="card">' + (list.length ? list.map(m => memberRow(m)).join('') : '<div class="empty"><b>暂无分机记录</b>等待分机发出发现请求或入群申请</div>') + '</div>';
+  html += '<div class="sec"><div><div class="eyebrow">PROTOCOL</div><div class="h2">交互规则（与设计文档一致）</div></div></div><div class="card"><div class="list-item"><div class="num">1</div><div>入群需主控批准；待审批期间分机只能收到「等待审批 / 已拒绝」状态。</div></div><div class="list-item"><div class="num">2</div><div>禁言只拦截普通聊天（<code>0x2003 permission_denied</code>），<b>SOS 求救永远放行</b>。</div></div><div class="list-item"><div class="num">3</div><div>移出分机会把房间 <b>epoch + 1</b> 并通知其余分机轮换密钥；被移出分机可重新申请。</div></div><div class="list-item"><div class="num">4</div><div>SOS 到达后主控弹窗提醒，需人工点「确认并广播官方通知」，系统不自动派单。</div></div><div class="list-item"><div class="num">5</div><div><b>世界频道强制加入</b>：分机打开应用即自动进入，无需审批、不可移出/禁言；待审批或被移出房间的分机仍在世界频道里。</div></div><div class="list-item"><div class="num">6</div><div><b>附近小群强制编组</b>：按接入顺序每 ' + SQUAD_SIZE + ' 人强制编为一组、不可退出/不可自选，小群消息只转发给本组成员。</div></div><div class="list-item"><div class="num">7</div><div><b>多跳中继</b>：已接入的分机自动成为中继（UDP ' + MESH_PORT + '），更远的设备经 1～4 跳接入；数据仍由主控统一转发与去重。</div></div></div>';
+  html += '<div class="sec"><div><div class="eyebrow">SIM BASELINE</div><div class="h2">夜间施工仿真数据（内嵌展示）</div></div></div><div class="kpi-grid">' +
+    '<div class="kpi green"><div class="k">QoS 1 Mbps</div><div class="v">0 <small>ms</small></div><div class="s">P0 首包 · 零丢弃；200 kbps 严格模式 P3/P4 零发送</div></div>' +
+    '<div class="kpi violet"><div class="k">Planner 分片</div><div class="v">10.37 <small>tok/s</small></div><div class="s">主控单机 5.22 · 加速 1.99× · 掉线重规划 6.46 (L1)</div></div>' +
+    '<div class="kpi cyan"><div class="k">OpenAI 网关</div><div class="v">6<small>契约</small></div><div class="s">401 也写审计 · 审计 3 条 · 197 tokens</div></div>' +
+    '<div class="kpi amber"><div class="k">安全自检</div><div class="v">5<small>/5</small></div><div class="s">证书/CRL · 房间密钥 · AEAD · Shamir 3-of-5 · API Key</div></div>' +
+  '</div>';
+  return html;
+}
+function viewSettings(){
+  const info = NATIVE || {};
+  let html = '<div class="card"><div class="eyebrow">IDENTITY</div><div class="h2">主控名称</div><div class="sub">显示在聊天消息、官方通知与事件复核记录中</div><div class="row" style="margin-top:9px"><input class="input" id="nameInput" type="text" maxlength="24" aria-label="主控名称" value="' + esc(S.masterName) + '"><button class="btn primary sm" data-act="save-name">保存</button></div></div>';
+  html += '<div class="card violet"><div class="eyebrow">HOW TO TEST · 联调步骤</div><div class="guide" style="margin-top:6px"><b>① 两台手机：</b>连同一 Wi-Fi，主控点开本应用，分机安装「ResilMesh 分机」后打开，自动发现主控 → 主控「总览」出现待审批 → 点「批准入群」。<br><b>② 一台手机双开：</b>先打开主控保持后台，再打开分机，在分机「设置 → 主控地址」填 <code>127.0.0.1</code> 保存，等待发现 127.0.0.1 的主控。<br><b>③ 发现不了：</b>关掉路由器的 AP 隔离，或在分机手动填「本机 IP」。<br><b>④ 世界频道 / 小群 / 中继：</b>分机一打开就自动进「世界」；每 ' + SQUAD_SIZE + ' 人自动编一个「附近小群」；直连不到主控的设备会自动寻找附近已接入的分机做中继（端口 UDP ' + MESH_PORT + '，最多 4 跳），主控「世界」页可看到每台设备的接入方式与跳数。</div></div>';
+  html += '<div class="card"><div class="eyebrow">DEVICE</div><div class="h2">本机信息</div><div class="hr"></div><dl class="kv"><dt>应用</dt><dd>ResilMesh 主控 v' + VERSION + '（主控包）</dd><dt>本机型号</dt><dd>' + esc(((info.manufacturer||'') + ' ' + (info.model||'')).trim() || '未知') + '</dd><dt>Android</dt><dd>' + esc(info.android||'—') + '（API ' + esc(info.sdkInt||'—') + '）</dd><dt>本机 IP / 端口</dt><dd>' + (info.localIps && info.localIps.length ? info.localIps.map(esc).join(', ') : '—') + ' / UDP ' + PORT + '</dd><dt>电量 / 温度</dt><dd>' + (info.batteryPct==null?'—':info.batteryPct + '%' + (info.charging?'（充电中）':'')) + ' · ' + (info.tempC==null?'—':info.tempC + '°C') + '</dd><dt>房间</dt><dd>' + esc(S.roomId) + ' · epoch ' + S.epoch + ' · 消息 ' + S.messages.length + ' 条</dd><dt>世界频道</dt><dd>强制加入 · 在线 ' + onlineWorld().length + ' / 共 ' + Object.keys(S.worldMembers).length + ' 人 · ' + S.squads.length + ' 个小群</dd><dt>中继 / 世界端口</dt><dd>UDP ' + MESH_PORT + ' · ' + (NATIVE.meshReady ? '已监听' : '未就绪') + '</dd></dl></div>';
+  html += '<div class="card"><div class="eyebrow">DATA</div><div class="h2">本地数据</div><div class="sub">成员、消息、告警、事件复核记录保存在本机 WebView localStorage，不会上传外网。</div><div class="btn-row" style="margin-top:10px"><button class="btn danger sm" data-act="reset-all">重置全部演示数据</button></div></div>';
+  html += '<div class="card flat"><div class="eyebrow">DISCLAIMER</div><div class="guide" style="margin-top:6px">本应用是 ResilMesh 项目的安卓端参考实现与演练工具：SOS、官方通知、事件复核与设备状态均仅在局域网房间内流转，不接入任何真实急救或应急指挥系统；所有规则结论与 AI 相关标识均需人工复核。真实紧急情况请拨打当地急救电话。</div></div>';
+  return html;
+}
+let _liveSig = '';
+function liveSig(){
+  return [
+    onlineApproved().length, approvedMembers().length, pendingMembers().length, openAlerts().length,
+    S.clusters.map(c => c.review_state).join(','),
+    Object.values(S.members).map(m => [m.node_id, m.status, isOnline(m) ? 1 : 0, m.muted ? 1 : 0, m.name, m.battery, m.temp_c].join(':')).join(','),
+    Object.keys(S.worldMembers).length, onlineWorld().length,
+    NATIVE.udpReady ? 1 : 0, (NATIVE.localIps || []).join(','), NATIVE.udpError || '', NATIVE.meshReady ? 1 : 0
+  ].join('|');
+}
+function renderView(){
+  const view = document.getElementById('view');
+  if (!view) return;
+  const sameTab = UI._lastViewTab === UI.tab;
+  const prevScroll = view.scrollTop;
+  view.className = 'view' + (UI.tab === 'chat' || UI.tab === 'world' ? ' view-chat' : '');
+  let html = '';
+  if (UI.tab === 'home') html = viewHome();
+  else if (UI.tab === 'world') html = viewWorld();
+  else if (UI.tab === 'events') html = viewEvents();
+  else if (UI.tab === 'chat') html = viewChat();
+  else if (UI.tab === 'network') html = viewNetwork();
+  else html = viewSettings();
+  view.innerHTML = html;
+  view.scrollTop = sameTab ? prevScroll : 0;
+  UI._lastViewTab = UI.tab;
+  if (UI.tab === 'chat') {
+    const body = document.getElementById('chatBody'); if (body) body.scrollTop = body.scrollHeight;
+  }
+  if (UI.tab === 'world') {
+    const body = document.getElementById('worldBody'); if (body) body.scrollTop = body.scrollHeight;
+  }
+  _liveSig = liveSig();
+  updateChrome(); renderTabbar();
+}
+function renderAll(){ renderView(); }
+
+/* ---------- 事件委托 ---------- */
+function switchTab(tab){
+  if (UI.tab === 'chat') { const inp = document.getElementById('chatInput'); if (inp) UI.chatDraft = inp.value; }
+  if (UI.tab === 'world') { const winp = document.getElementById('worldInput'); if (winp) UI.worldDraft = winp.value; }
+  UI.tab = tab;
+  renderAll();
+}
+document.getElementById('tabbar').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) switchTab(t.dataset.tab);
+});
+document.getElementById('view').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act, id = t.dataset.id || '';
+  if (act === 'approve') approveMember(id);
+  else if (act === 'reject') rejectMember(id);
+  else if (act === 'mute') setMuted(id, true);
+  else if (act === 'unmute') setMuted(id, false);
+  else if (act === 'kick') kickMember(id);
+  else if (act === 'send') sendMasterMessage();
+  else if (act === 'world-send') sendWorldMsg();
+  else if (act === 'world-scope') setWorldScope(id);
+  else if (act === 'chat-mode') { UI.chatOfficial = id === 'official'; renderView(); }
+  else if (act === 'filter') { UI.eventFilter = id; renderView(); }
+  else if (act === 'cluster-confirm') reviewCluster(id, 'confirm');
+  else if (act === 'cluster-reject') reviewCluster(id, 'reject');
+  else if (act === 'make-brief') openBrief();
+  else if (act === 'confirm-alert') confirmAlert(id, true);
+  else if (act === 'ignore-alert') ignoreAlert(id);
+  else if (act === 'save-name') { const inp = document.getElementById('nameInput'); const v = sanitizeText(inp?inp.value:'', 24); if (!v) { toast('名称不能为空'); return; } S.masterName = v; save(); toast('已保存'); renderAll(); }
+  else if (act === 'goto-events') switchTab('events');
+  else if (act === 'goto-home') switchTab('home');
+  else if (act === 'goto-network') switchTab('network');
+  else if (act === 'goto-chat') switchTab('chat');
+  else if (act === 'reset-all') {
+    openSheet('<div class="sheet-title">重置全部演示数据？</div><div class="sheet-sub">将清空分机记录、消息、SOS 告警与事件复核状态，并恢复 epoch=1。分机需要重新申请入群。</div><div class="btn-row"><button class="btn danger grow" data-act="reset-confirm">确认重置</button><button class="btn" data-act="close-sheet">取消</button></div>', {center:true});
+  }
+  else if (act === 'reset-confirm') {
+    const name = S.masterName; const now = Date.now();
+    S = freshState(); S.masterName = name; S.messages[0].ts = now-65000; S.messages[1].ts = now-60000; S.messages[1].sender_name = name;
+    save(); closeSheet(); toast('已重置'); renderAll();
+  }
+});
+document.getElementById('view').addEventListener('input', e => {
+  if (e.target && e.target.id === 'chatInput') UI.chatDraft = e.target.value;
+  else if (e.target && e.target.id === 'worldInput') UI.worldDraft = e.target.value;
+});
+document.getElementById('view').addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'chatInput' && e.key === 'Enter') { e.preventDefault(); UI.chatDraft = e.target.value; sendMasterMessage(); }
+  else if (e.target && e.target.id === 'worldInput' && e.key === 'Enter') { e.preventDefault(); UI.worldDraft = e.target.value; sendWorldMsg(); }
+});
+document.getElementById('mask').addEventListener('click', e => {
+  if (e.target === document.getElementById('mask')) { closeSheet(); return; }
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act, id = t.dataset.id || '';
+  if (act === 'close-sheet') closeSheet();
+  else if (act === 'confirm-alert') confirmAlert(id, true);
+  else if (act === 'ignore-alert') ignoreAlert(id);
+  else if (act === 'copy-brief') {
+    try {
+      const ta = document.createElement('textarea'); ta.value = briefCache; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove();
+      toast(ok ? '已复制 Markdown 简报' : '复制失败，请长按文本手动复制');
+    } catch(err) { toast('复制失败，请长按文本手动复制'); }
+  }
+  else if (act === 'goto-events') { closeSheet(); switchTab('events'); }
+  else if (act === 'goto-home') { closeSheet(); switchTab('home'); }
+});
+
+/* ---------- 启动与定时器 ---------- */
+window.__nativeBack = function(){
+  if (document.getElementById('mask').classList.contains('show')) { closeSheet(); return true; }
+  if (UI.tab !== 'home') { switchTab('home'); return true; }
+  return false;
+};
+
+refreshInfo();
+syncSystemBars();
+updateChrome(); renderTabbar(); renderView();
+onVisibleInterval(pollNative, 240);
+onVisibleInterval(() => {
+  refreshInfo(); updateChrome();
+  if (UI.tab === 'home' || UI.tab === 'network') {
+    // 仅当页面没有处于文本输入/弹层状态且数据确有变化时才重建 DOM，并保留滚动位置
+    if (!document.getElementById('mask').classList.contains('show') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) {
+      if (liveSig() !== _liveSig) renderView();
+    }
+  }
+}, 1500);
+onVisibleInterval(() => { if (UI.tab === 'chat') refreshChatBody(false); }, 5000);
+// 世界频道在线状态巡检：设备掉线超过 8 秒后向其余设备广播最新在线列表
+let WORLD_SIG = '';
+onVisibleInterval(() => {
+  const sig = onlineWorld().map(w => w.node_id + ':' + (w.hops || 1)).sort().join(',');
+  if (sig !== WORLD_SIG) {
+    const first = (WORLD_SIG === '' && sig === '');
+    WORLD_SIG = sig;
+    if (!first) {
+      broadcastWorldState();
+      if (UI.tab === 'world' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) renderView(); else renderTabbar();
+    }
+  }
+}, 2000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { refreshInfo(); updateChrome(); pollNative(); }
+});
+
+// 调试 / 自动化测试钩子
+window.__RM = {
+  version: VERSION,
+  state: () => S,
+  ui: UI,
+  handleUdp: handleUdp,
+  approve: approveMember, reject: rejectMember, mute: (id) => setMuted(id, true), unmute: (id) => setMuted(id, false),
+  kick: kickMember, confirmAlert: confirmAlert, ignoreAlert: ignoreAlert, sendMasterMessage: sendMasterMessage,
+  buildBrief: buildBrief, switchTab: switchTab, pollNative: pollNative,
+  sendWorldMsg: sendWorldMsg, setWorldScope: setWorldScope, broadcastWorldState: broadcastWorldState,
+  worldOnline: onlineWorld, relayEndpoints: () => RELAY_ENDPOINTS,
+  setState: (s) => { S = s; }, freshState: freshState, save: save
+};
+})();
+</script>
+</body>
+</html>

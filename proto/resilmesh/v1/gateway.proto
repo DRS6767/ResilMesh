@@ -1,0 +1,100 @@
+// OpenAI 兼容 API 网关（HTTP/SSE，非 gRPC）的数据形状参考。
+// 说明：网关实际以 HTTP/1.1 + JSON 暴露（resilmesh-gateway），本文件仅用于 schema 审阅与客户端生成。
+syntax = "proto3";
+
+package resilmesh.v1;
+
+// POST /v1/chat/completions 请求体（仅支持文本 part）。
+message ChatCompletionRequest {
+  string model = 1;                 // resilmesh-qwen3-4b-q4km / resilmesh-qwen2.5-1.5b-q4km / resilmesh-mock
+  repeated ChatMessage messages = 2;
+  repeated string stop = 3;
+  uint32 max_tokens = 4;
+  float temperature = 5;
+  float top_p = 6;
+  bool stream = 7;
+  uint32 seed = 8;
+}
+
+message ChatMessage {
+  string role = 1;            // system / user / assistant
+  string content = 2;         // 文本；多模态 part 暂不支持，返回 400
+  string name = 3;
+}
+
+message Usage {
+  uint32 prompt_tokens = 1;
+  uint32 completion_tokens = 2;
+  uint32 total_tokens = 3;
+}
+
+message Choice {
+  uint32 index = 1;
+  ChatMessage message = 2;    // 非流式
+  ChatDelta delta = 3;        // 流式 chunk
+  string finish_reason = 4;   // stop / length
+}
+
+message ChatDelta {
+  string role = 1;
+  string content = 2;
+}
+
+// 非流式响应 object = "chat.completion"。
+message ChatCompletion {
+  string id = 1;              // chatcmpl-rm-000001
+  string object = 2;
+  uint64 created = 3;
+  string model = 4;
+  repeated Choice choices = 5;
+  Usage usage = 6;
+}
+
+// 流式响应 object = "chat.completion.chunk"，以 "data: [DONE]" 结束。
+message ChatCompletionChunk {
+  string id = 1;
+  string object = 2;
+  uint64 created = 3;
+  string model = 4;
+  repeated Choice choices = 5;
+  Usage usage = 6;            // 可选，仅在末尾 chunk
+}
+
+// GET /v1/models。
+message ModelsResponse {
+  string object = 1;          // "list"
+  repeated ModelCard data = 2;
+}
+
+message ModelCard {
+  string id = 1;
+  string object = 2;          // "model"
+  uint64 created = 3;
+  string owned_by = 4;
+}
+
+// 错误体（OpenAI 风格；resilmesh_code 为 0x5xxx 等十六进制字符串，便于排障）。
+message ErrorResponse {
+  ErrorBody error = 1;
+}
+
+message ErrorBody {
+  string message = 1;
+  string type = 2;            // invalid_request_error / authentication_error / server_error ...
+  string param = 3;
+  string code = 4;            // 机器可读名：api_unauthorized / api_overloaded ...
+  string resilmesh_code = 5;  // 例 "0x5001"
+}
+
+// 审计记录（每请求一条，含失败请求：401 记 request_id="auth-failed"）。
+message AuditRecord {
+  string request_id = 1;
+  string key_id = 2;
+  string endpoint = 3;
+  uint32 status_code = 4;
+  uint32 prompt_tokens = 5;
+  uint32 completion_tokens = 6;
+  uint64 created_at_ms = 7;
+  string note = 8;
+  string remote_addr = 9;
+}

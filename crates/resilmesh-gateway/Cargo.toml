@@ -1,0 +1,12 @@
+[package]
+name = "resilmesh-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+resilmesh-core.workspace = true
+resilmesh-crypto.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true

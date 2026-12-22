@@ -1,0 +1,21 @@
+[package]
+name = "resilmesh-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "resilmesh"
+path = "src/main.rs"
+
+[dependencies]
+resilmesh-core.workspace = true
+resilmesh-crypto.workspace = true
+resilmesh-chat.workspace = true
+resilmesh-qos.workspace = true
+resilmesh-planner.workspace = true
+resilmesh-gateway.workspace = true
+resilmesh-situation.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
