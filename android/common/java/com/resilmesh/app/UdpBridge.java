@@ -8,6 +8,7 @@ import android.content.pm.PackageInfo;
 import android.net.wifi.WifiManager;
 import android.os.BatteryManager;
 import android.os.Build;
+import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
@@ -74,6 +75,7 @@ public class UdpBridge {
         this.mode = "master".equals(mode) ? "master" : "member";
         startUdp();
         startMeshUdp();
+        // 默认使用标准 Wi‑Fi 锁（非 HIGH_PERF），省电模式不会额外提高射频功耗；均衡模式可显式切回高性能
         enableWifiLock();
     }
 
@@ -262,6 +264,13 @@ public class UdpBridge {
                 o.put("charging", false);
                 o.put("tempC", JSONObject.NULL);
             }
+            // 系统省电模式（仅展示/参考，真正的降档由页面省电模式与低电量自动策略控制）
+            try {
+                PowerManager pm = (PowerManager) appContext.getSystemService(Context.POWER_SERVICE);
+                o.put("systemSaver", pm != null && pm.isPowerSaveMode());
+            } catch (Exception ignored) {
+                o.put("systemSaver", false);
+            }
         } catch (Exception e) {
             try { o.put("infoError", e.getClass().getSimpleName()); } catch (Exception ignored) {}
         }
@@ -341,6 +350,14 @@ public class UdpBridge {
                     }
                 });
                 return "ok";
+            } else if ("setPowerMode".equals(cmd)) {
+                // smart / ultra：标准 Wi‑Fi 锁；balanced：高性能 Wi‑Fi 锁（用户显式选择时才会提高射频功耗）
+                String pm = req.optString("mode", "smart");
+                int lockMode = "balanced".equals(pm)
+                        ? WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                        : WifiManager.WIFI_MODE_FULL;
+                acquireWifiLock(lockMode);
+                return "ok";
             }
             return "err:unknown_cmd";
         } catch (Exception e) {
@@ -366,12 +383,21 @@ public class UdpBridge {
     }
 
     private void enableWifiLock() {
+        acquireWifiLock(WifiManager.WIFI_MODE_FULL);
+    }
+
+    private void acquireWifiLock(int mode) {
         try {
             WifiManager wm = (WifiManager) appContext.getSystemService(Context.WIFI_SERVICE);
-            if (wm != null) {
-                wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "resilmesh:lan");
-                wifiLock.setReferenceCounted(false);
-                wifiLock.acquire();
+            if (wm == null) return;
+            if (wifiLock != null) {
+                try { if (wifiLock.isHeld()) wifiLock.release(); } catch (Exception ignored) {}
+                wifiLock = null;
+            }
+            wifiLock = wm.createWifiLock(mode, "resilmesh:lan");
+            wifiLock.setReferenceCounted(false);
+            wifiLock.acquire();
+            if (multicastLock == null) {
                 multicastLock = wm.createMulticastLock("resilmesh:lan-discovery");
                 multicastLock.setReferenceCounted(false);
                 multicastLock.acquire();

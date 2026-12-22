@@ -41,13 +41,14 @@ public class MainActivity extends Activity {
             window.setNavigationBarContrastEnforced(false);
             window.setStatusBarContrastEnforced(false);
         }
-        applySystemBars(isNightMode());
+        // 默认深色（省电）启动，避免浅色白屏闪烁；用户选择浅色时由页面调用 setSystemBars 同步
+        applySystemBars(true);
 
         boolean isMaster = getPackageName().endsWith(".master");
         String mode = isMaster ? "master" : "member";
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor(isNightMode() ? "#000000" : "#F2F2F7"));
+        webView.setBackgroundColor(Color.parseColor("#000000"));
         webView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
@@ -130,7 +131,7 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        applySystemBars(isNightMode());
+        // 外观偏好保存在 WebView（默认深色，可选浅色/跟随系统）；配置变化时由页面重新解析并同步系统栏
         if (webView != null) {
             webView.evaluateJavascript("(function(){try{if(window.__syncSystemBars)window.__syncSystemBars();}catch(e){}})()", null);
         }
@@ -167,9 +168,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) {
-            // 恢复 WebView 计时器与渲染；页面 visibilitychange 会立刻补一次轮询
+            // 恢复 WebView 计时器与渲染；页面 __onAppResume 会按当前省电模式重建可见期定时器并立刻补一次轮询
             webView.resumeTimers();
             webView.onResume();
+            webView.evaluateJavascript("(function(){try{if(window.__onAppResume)window.__onAppResume();}catch(e){}})()", null);
         }
     }
 

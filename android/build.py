@@ -194,8 +194,8 @@ APKSIGNER = TOOLS["apksigner"]
 JAVAC = os.path.join(JAVA_HOME, "bin", "javac" + EXE_SUFFIX)
 KEYTOOL = os.path.join(JAVA_HOME, "bin", "keytool" + EXE_SUFFIX)
 
-VERSION_NAME = "0.4.1"
-VERSION_CODE = "401"
+VERSION_NAME = "0.4.2"
+VERSION_CODE = "402"
 MIN_SDK = "26"
 TARGET_SDK = "34"
 

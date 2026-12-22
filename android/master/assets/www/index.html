@@ -3,12 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:,">
 <title>ResilMesh 主控</title>
 <style>
 :root{
+  color-scheme:dark;
+  --bg:#000000; --nav-bg:#0b0b0c; --card:#1c1c1e; --card-2:#2c2c2e; --field:#2c2c2e;
+  --label:#ffffff; --label-2:#d1d1d6; --muted:#a6a6ad; --placeholder:#9a9aa1;
+  --stroke:rgba(84,84,88,.65); --stroke2:rgba(120,120,128,.55);
+  --fill:rgba(120,120,128,.24); --fill-strong:rgba(120,120,128,.36);
+  --accent:#0a84ff; --accent-fill:#0974df; --accent-fill-active:#0867c6; --accent-text:#64b2ff; --accent-tint:#15283b;
+  --green:#4cd964; --green-fill:#23863c; --green-tint:#162d1d;
+  --red:#ff6961; --red-fill:#c4372f; --red-fill-active:#a62c26; --red-tint:#341b1b;
+  --amber:#ffb340; --amber-fill:#8a5100; --amber-tint:#352818;
+  --blue:#64d2ff; --blue-tint:#15283b;
+  --violet:#c3a6ff; --violet-fill:#5847bf; --violet-tint:#262043;
+  --cyan:#6bd9e6; --cyan-tint:#142c31;
+  --bubble-them:#2c2c2e; --bubble-them-text:#ffffff;
+  --track:#2c2c2e;
+  --font:-apple-system,BlinkMacSystemFont,'HarmonyOS Sans SC','MiSans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','JetBrains Mono',Menlo,Consolas,monospace;
+}
+html[data-theme="light"]{
   color-scheme:light;
   --bg:#f2f2f7; --nav-bg:#ffffff; --card:#ffffff; --card-2:#f2f2f7; --field:#f2f2f7;
   --label:#000000; --label-2:#3c3c43; --muted:#5c5c61; --placeholder:#66666b;
@@ -23,26 +41,6 @@
   --cyan:#006673; --cyan-tint:#e5f5f8;
   --bubble-them:#e9e9eb; --bubble-them-text:#000000;
   --track:#e5e5ea;
-  --font:-apple-system,BlinkMacSystemFont,'HarmonyOS Sans SC','MiSans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;
-  --mono:ui-monospace,'SFMono-Regular','JetBrains Mono',Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --bg:#000000; --nav-bg:#0b0b0c; --card:#1c1c1e; --card-2:#2c2c2e; --field:#2c2c2e;
-    --label:#ffffff; --label-2:#d1d1d6; --muted:#a6a6ad; --placeholder:#9a9aa1;
-    --stroke:rgba(84,84,88,.65); --stroke2:rgba(120,120,128,.55);
-    --fill:rgba(120,120,128,.24); --fill-strong:rgba(120,120,128,.36);
-    --accent:#0a84ff; --accent-fill:#0974df; --accent-fill-active:#0867c6; --accent-text:#64b2ff; --accent-tint:#15283b;
-    --green:#4cd964; --green-fill:#23863c; --green-tint:#162d1d;
-    --red:#ff6961; --red-fill:#c4372f; --red-fill-active:#a62c26; --red-tint:#341b1b;
-    --amber:#ffb340; --amber-fill:#8a5100; --amber-tint:#352818;
-    --blue:#64d2ff; --blue-tint:#15283b;
-    --violet:#c3a6ff; --violet-fill:#5847bf; --violet-tint:#262043;
-    --cyan:#6bd9e6; --cyan-tint:#142c31;
-    --bubble-them:#2c2c2e; --bubble-them-text:#ffffff;
-    --track:#2c2c2e;
-  }
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -208,6 +206,24 @@ button:focus-visible,.tab:focus-visible,.filter-chip:focus-visible,.loc-chip:foc
 .chips .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .world-bar::-webkit-scrollbar,.world-presence::-webkit-scrollbar,.filter-bar::-webkit-scrollbar{display:none}
 
+
+/* 省电与外观（默认深色；可在设置中切换） */
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+html[data-oled="off"]{--bg:#111113;--nav-bg:#151517}
+.seg.seg-wide{display:flex;width:100%}
+.seg.seg-wide button{flex:1;min-width:0;padding:0 6px}
+.setting-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--stroke)}
+.setting-row:first-of-type{border-top:none}
+.setting-row .t{font-size:15px;font-weight:600;line-height:1.35}
+.setting-row .d{font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+.power-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+.switch{width:56px;height:44px;border-radius:0;background:transparent;position:relative;flex:none;padding:0}
+.switch::before{content:'';position:absolute;left:2px;right:2px;top:7px;height:30px;border-radius:999px;background:var(--fill-strong);transition:background-color .18s ease}
+.switch i{position:absolute;top:10px;left:5px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .18s ease;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch.on::before{background:var(--green-fill)}
+.switch.on i{left:27px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
 }
@@ -325,7 +341,7 @@ button:focus-visible,.tab:focus-visible,.filter-chip:focus-visible,.loc-chip:foc
 <script>
 'use strict';
 (function(){
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
 const PORT = 47820;
 const MESH_PORT = 47900;
 const SQUAD_SIZE = 6;
@@ -351,6 +367,145 @@ const SEED_CLUSTERS = [
 const UI = { tab:'home', eventFilter:'all', chatDraft:'', chatOfficial:false, worldDraft:'', worldScope:'world', modal:null, lastSosModal:0 };
 let NATIVE = { mode:'master', localIps:[], udpReady:false, udpError:'', model:'', manufacturer:'', android:'', sdkInt:0, batteryPct:null, charging:false, tempC:null, port:PORT };
 let S = loadState();
+
+/* ---------- 外观与省电（默认深色 · 多档省电） ---------- */
+const THEME_KEY = 'rm_theme_v1';
+const POWER_KEY = 'rm_power_v1';
+const THEME_OPTS = [['dark','深色'],['light','浅色'],['system','跟随系统']];
+const POWER_MODES = [['smart','智能省电'],['ultra','深度省电'],['balanced','均衡']];
+const POWER_PROFILES = {
+  balanced: { label:'均衡模式', short:'均衡', poll:160, sched:300, ui:360, info:1000, chat:900, chatBody:3000, world:1500, discover:1200, hb:2000, ping:2000, worldHb:2000, probe:2000, relayAttach:1200, sweep:1500, linkTimeout:8000, wifi:'high', summary:'收包 0.16s · 调度 0.30s · 心跳 2.0s · 启用高性能 Wi‑Fi 锁；响应最快，耗电最高。' },
+  smart: { label:'智能省电', short:'智能省电', poll:240, sched:400, ui:500, info:1600, chat:1500, chatBody:5000, world:2000, discover:1600, hb:2500, ping:3000, worldHb:2500, probe:2500, relayAttach:1500, sweep:2000, linkTimeout:8000, wifi:'normal', summary:'收包 0.24s · 调度 0.40s · 心跳 2.5s · 标准 Wi‑Fi 锁；后台暂停界面计时（默认）。' },
+  ultra: { label:'深度省电', short:'深度省电', poll:600, sched:1000, ui:1100, info:2200, chat:3000, chatBody:8000, world:4000, discover:3000, hb:4500, ping:7000, worldHb:4500, probe:4500, relayAttach:2000, sweep:3500, linkTimeout:12000, wifi:'normal', summary:'收包 0.60s · 调度 1.00s · 心跳 4.5s · 静默普通振动与动画；适合长时间待机。' }
+};
+let THEME_PREF = 'dark';
+let POWER = { mode:'smart', autoLowBattery:true, reduceMotion:true, oledBlack:true };
+let EFFECTIVE_POWER = 'smart';
+let JOBS = [];
+let _lastNativePower = '';
+const _themeMedia = (window.matchMedia) ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function loadAppearance(){
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (t === 'dark' || t === 'light' || t === 'system') THEME_PREF = t;
+    const raw = localStorage.getItem(POWER_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        if (p.mode === 'smart' || p.mode === 'ultra' || p.mode === 'balanced') POWER.mode = p.mode;
+        if (typeof p.autoLowBattery === 'boolean') POWER.autoLowBattery = p.autoLowBattery;
+        if (typeof p.reduceMotion === 'boolean') POWER.reduceMotion = p.reduceMotion;
+        if (typeof p.oledBlack === 'boolean') POWER.oledBlack = p.oledBlack;
+      }
+    }
+  } catch(e) {}
+}
+function saveTheme(){ try { localStorage.setItem(THEME_KEY, THEME_PREF); } catch(e) {} }
+function savePower(){ try { localStorage.setItem(POWER_KEY, JSON.stringify(POWER)); } catch(e) {} }
+function effectiveTheme(){ if (THEME_PREF === 'light') return 'light'; if (THEME_PREF === 'system') return (_themeMedia && _themeMedia.matches) ? 'dark' : 'light'; return 'dark'; }
+function themeBg(){ if (effectiveTheme() !== 'dark') return '#f2f2f7'; return POWER.oledBlack ? '#000000' : '#111113'; }
+function syncSystemBars(){
+  try {
+    const dark = effectiveTheme() === 'dark';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', themeBg());
+    if (window.NativeUi && window.NativeUi.setSystemBars) window.NativeUi.setSystemBars(dark ? 'dark' : 'light');
+  } catch(e) {}
+}
+function applyAppearance(){
+  const th = effectiveTheme();
+  const root = document.documentElement;
+  root.setAttribute('data-theme', th);
+  root.setAttribute('data-motion', POWER.reduceMotion ? 'off' : 'on');
+  root.setAttribute('data-oled', POWER.oledBlack ? 'on' : 'off');
+  root.setAttribute('data-power', EFFECTIVE_POWER);
+  syncSystemBars();
+}
+function powerProfile(){ return POWER_PROFILES[EFFECTIVE_POWER] || POWER_PROFILES.smart; }
+function computeEffectivePower(){
+  if (POWER.mode === 'ultra') return 'ultra';
+  if (POWER.autoLowBattery) {
+    const p = NATIVE.batteryPct, t = NATIVE.tempC;
+    if ((p != null && p <= 20 && !NATIVE.charging) || (t != null && t >= 45)) return 'ultra';
+  }
+  return POWER.mode === 'balanced' ? 'balanced' : 'smart';
+}
+function autoPowerReason(){
+  if (!POWER.autoLowBattery || POWER.mode === 'ultra') return '';
+  const p = NATIVE.batteryPct, t = NATIVE.tempC;
+  if (p != null && p <= 20 && !NATIVE.charging) return '低电量 ' + p + '%';
+  if (t != null && t >= 45) return '高温 ' + t + '°C';
+  return '';
+}
+function applyPower(){
+  const next = computeEffectivePower();
+  const changed = next !== EFFECTIVE_POWER;
+  EFFECTIVE_POWER = next;
+  const prof = powerProfile();
+  const root = document.documentElement;
+  root.setAttribute('data-power', next);
+  root.setAttribute('data-motion', POWER.reduceMotion ? 'off' : 'on');
+  root.setAttribute('data-oled', POWER.oledBlack ? 'on' : 'off');
+  if (_lastNativePower !== next) {
+    _lastNativePower = next;
+    try { if (NB && NB.cmd) NB.cmd(JSON.stringify({cmd:'setPowerMode', mode:next})); } catch(e) {}
+  }
+  if (changed && typeof startRuntimeJobs === 'function') startRuntimeJobs();
+  return changed;
+}
+function appearancePowerSummary(){
+  const dark = effectiveTheme() === 'dark';
+  const th = THEME_PREF === 'light' ? '浅色' : THEME_PREF === 'system' ? ('跟随系统 · ' + (dark ? '深色' : '浅色')) : '深色（默认）';
+  const auto = autoPowerReason();
+  return th + ' · ' + (dark && POWER.oledBlack ? 'OLED 纯黑' : '标准背景') + ' · ' + powerProfile().label + (auto ? '（' + auto + '自动触发）' : '');
+}
+function settingSwitch(act, title, desc, on){
+  return '<div class="setting-row"><div class="grow"><div class="t">' + title + '</div><div class="d">' + desc + '</div></div><button class="switch ' + (on ? 'on' : '') + '" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + title + '"><i></i></button></div>';
+}
+function powerSettingsHtml(){
+  const prof = powerProfile();
+  const auto = autoPowerReason();
+  const dark = effectiveTheme() === 'dark';
+  let html = '<div class="card"><div class="eyebrow">APPEARANCE &amp; POWER</div><div class="h2">外观与省电</div><div class="sub">默认深色 + 纯黑 OLED 底色，降低屏幕功耗；省电策略只调整刷新频率、动画与原生 Wi‑Fi 锁，不降低 SOS 与世界频道的可靠性。</div>';
+  html += '<div class="hr"></div><div class="small muted" style="margin-bottom:6px">主题外观</div><div class="seg seg-wide" role="group" aria-label="主题外观">' + THEME_OPTS.map(o => '<button class="' + (THEME_PREF === o[0] ? 'active' : '') + '" data-act="set-theme" data-id="' + o[0] + '" aria-pressed="' + (THEME_PREF === o[0] ? 'true' : 'false') + '">' + o[1] + '</button>').join('') + '</div>';
+  html += '<div class="small muted" style="margin:12px 0 6px">省电模式</div><div class="seg seg-wide" role="group" aria-label="省电模式">' + POWER_MODES.map(o => '<button class="' + (POWER.mode === o[0] ? 'active' : '') + '" data-act="set-power" data-id="' + o[0] + '" aria-pressed="' + (POWER.mode === o[0] ? 'true' : 'false') + '">' + o[1] + '</button>').join('') + '</div>';
+  html += '<div class="sub" style="margin-top:8px">' + esc(prof.summary) + '</div><div class="power-chips"><span class="chip green">当前生效：' + esc(prof.label) + '</span>' + (auto ? '<span class="chip amber">' + esc(auto) + ' → 自动深度省电</span>' : '') + '<span class="chip">Wi‑Fi 锁：' + (prof.wifi === 'high' ? '高性能' : '标准') + '</span><span class="chip">' + (dark && POWER.oledBlack ? 'OLED 纯黑' : '标准背景') + '</span></div>';
+  html += '<div class="hr"></div>';
+  html += settingSwitch('toggle-auto-low', '低电量自动深度省电', '电量 ≤ 20%（未充电）或温度 ≥ 45°C 时自动切到深度省电；充电或降温后自动恢复所选模式。', POWER.autoLowBattery);
+  html += settingSwitch('toggle-motion', '关闭动画与过渡', '禁用按钮过渡、开关滑动等动效，减少 GPU 合成与屏幕刷新。', POWER.reduceMotion);
+  html += settingSwitch('toggle-oled', 'OLED 纯黑背景', '深色模式下使用 #000000 纯黑底色，OLED 屏幕像素近乎不发光。', POWER.oledBlack);
+  html += '<div class="hint" style="margin-top:8px">后台 / 息屏时原生暂停 WebView 计时器，仅保留轻量 UDP 收包线程；恢复前台立即补一次轮询。当前：收包 ' + prof.poll + 'ms · 调度 ' + prof.sched + 'ms · 心跳 ' + (prof.hb / 1000) + 's。</div></div>';
+  return html;
+}
+function setThemePref(id){
+  if (!THEME_OPTS.some(o => o[0] === id)) return;
+  THEME_PREF = id; saveTheme(); applyAppearance();
+  if (typeof renderView === 'function') renderView();
+  toast('外观已切换：' + (id === 'dark' ? '深色 · 省电' : id === 'light' ? '浅色' : '跟随系统'));
+}
+function setPowerMode(id){
+  if (!POWER_PROFILES[id]) return;
+  POWER.mode = id; savePower(); applyPower(); applyAppearance();
+  if (typeof renderView === 'function') renderView();
+  const auto = autoPowerReason();
+  toast(auto ? ('已选择' + POWER_PROFILES[id].label + '；' + auto + '，自动深度省电生效中') : ('省电模式：' + powerProfile().label));
+}
+function togglePowerOption(key){
+  if (!(key in POWER)) return;
+  POWER[key] = !POWER[key]; savePower(); applyAppearance(); applyPower();
+  if (typeof renderView === 'function') renderView();
+  const names = { autoLowBattery:'低电量自动深度省电', reduceMotion:'关闭动画与过渡', oledBlack:'OLED 纯黑背景' };
+  toast((names[key] || key) + '：' + (POWER[key] ? '已开启' : '已关闭'));
+}
+loadAppearance();
+applyAppearance();
+if (_themeMedia) {
+  const _onScheme = () => { if (THEME_PREF === 'system') { applyAppearance(); if (typeof renderView === 'function' && UI && UI.tab === 'settings') renderView(); } };
+  if (_themeMedia.addEventListener) _themeMedia.addEventListener('change', _onScheme);
+  else if (_themeMedia.addListener) _themeMedia.addListener(_onScheme);
+}
+window.__syncSystemBars = function(){ applyAppearance(); };
 let sheets = [];
 let briefCache = '';
 
@@ -408,23 +563,9 @@ function relTime(ts){ const s = Math.max(0, Math.floor((Date.now()-ts)/1000)); i
 function sanitizeText(x, max){ let t = String(x==null?'':x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim(); return t.slice(0, max||500); }
 function cleanNum(v, min, max, dflt){ const n = Number(v); if (!isFinite(n)) return dflt; return Math.max(min, Math.min(max, n)); }
 function toast(msg){ const el = document.getElementById('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'), 1900); }
-function vibrate(ms){ try { if (NB && NB.cmd) NB.cmd(JSON.stringify({cmd:'vibrate', ms: ms||30})); else if (navigator.vibrate) navigator.vibrate(ms||30); } catch(e){} }
+function vibrate(ms){ const d = ms || 30; if (EFFECTIVE_POWER === 'ultra' && d < 60) return; try { if (NB && NB.cmd) NB.cmd(JSON.stringify({cmd:'vibrate', ms: d})); else if (navigator.vibrate) navigator.vibrate(d); } catch(e){} }
 function toastNative(msg){ try { if (NB && NB.cmd) NB.cmd(JSON.stringify({cmd:'toast', text: msg})); } catch(e){} }
 function onVisibleInterval(fn, ms){ return setInterval(() => { if (!document.hidden) fn(); }, ms); }
-function syncSystemBars(){
-  try {
-    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#000000' : '#f2f2f7');
-    if (window.NativeUi && window.NativeUi.setSystemBars) window.NativeUi.setSystemBars(dark ? 'dark' : 'light');
-  } catch(e){}
-}
-if (window.matchMedia) {
-  const _mq = window.matchMedia('(prefers-color-scheme: dark)');
-  if (_mq.addEventListener) _mq.addEventListener('change', syncSystemBars);
-  else if (_mq.addListener) _mq.addListener(syncSystemBars);
-}
-window.__syncSystemBars = syncSystemBars;
 
 
 /* ---------- Native 桥 ---------- */
@@ -1211,8 +1352,9 @@ function viewNetwork(){
 function viewSettings(){
   const info = NATIVE || {};
   let html = '<div class="card"><div class="eyebrow">IDENTITY</div><div class="h2">主控名称</div><div class="sub">显示在聊天消息、官方通知与事件复核记录中</div><div class="row" style="margin-top:9px"><input class="input" id="nameInput" type="text" maxlength="24" aria-label="主控名称" value="' + esc(S.masterName) + '"><button class="btn primary sm" data-act="save-name">保存</button></div></div>';
+  html += powerSettingsHtml();
   html += '<div class="card violet"><div class="eyebrow">HOW TO TEST · 联调步骤</div><div class="guide" style="margin-top:6px"><b>① 两台手机：</b>连同一 Wi-Fi，主控点开本应用，分机安装「ResilMesh 分机」后打开，自动发现主控 → 主控「总览」出现待审批 → 点「批准入群」。<br><b>② 一台手机双开：</b>先打开主控保持后台，再打开分机，在分机「设置 → 主控地址」填 <code>127.0.0.1</code> 保存，等待发现 127.0.0.1 的主控。<br><b>③ 发现不了：</b>关掉路由器的 AP 隔离，或在分机手动填「本机 IP」。<br><b>④ 世界频道 / 小群 / 中继：</b>分机一打开就自动进「世界」；每 ' + SQUAD_SIZE + ' 人自动编一个「附近小群」；直连不到主控的设备会自动寻找附近已接入的分机做中继（端口 UDP ' + MESH_PORT + '，最多 4 跳），主控「世界」页可看到每台设备的接入方式与跳数。</div></div>';
-  html += '<div class="card"><div class="eyebrow">DEVICE</div><div class="h2">本机信息</div><div class="hr"></div><dl class="kv"><dt>应用</dt><dd>ResilMesh 主控 v' + VERSION + '（主控包）</dd><dt>本机型号</dt><dd>' + esc(((info.manufacturer||'') + ' ' + (info.model||'')).trim() || '未知') + '</dd><dt>Android</dt><dd>' + esc(info.android||'—') + '（API ' + esc(info.sdkInt||'—') + '）</dd><dt>本机 IP / 端口</dt><dd>' + (info.localIps && info.localIps.length ? info.localIps.map(esc).join(', ') : '—') + ' / UDP ' + PORT + '</dd><dt>电量 / 温度</dt><dd>' + (info.batteryPct==null?'—':info.batteryPct + '%' + (info.charging?'（充电中）':'')) + ' · ' + (info.tempC==null?'—':info.tempC + '°C') + '</dd><dt>房间</dt><dd>' + esc(S.roomId) + ' · epoch ' + S.epoch + ' · 消息 ' + S.messages.length + ' 条</dd><dt>世界频道</dt><dd>强制加入 · 在线 ' + onlineWorld().length + ' / 共 ' + Object.keys(S.worldMembers).length + ' 人 · ' + S.squads.length + ' 个小群</dd><dt>中继 / 世界端口</dt><dd>UDP ' + MESH_PORT + ' · ' + (NATIVE.meshReady ? '已监听' : '未就绪') + '</dd></dl></div>';
+  html += '<div class="card"><div class="eyebrow">DEVICE</div><div class="h2">本机信息</div><div class="hr"></div><dl class="kv"><dt>应用</dt><dd>ResilMesh 主控 v' + VERSION + '（主控包）</dd><dt>本机型号</dt><dd>' + esc(((info.manufacturer||'') + ' ' + (info.model||'')).trim() || '未知') + '</dd><dt>Android</dt><dd>' + esc(info.android||'—') + '（API ' + esc(info.sdkInt||'—') + '）</dd><dt>本机 IP / 端口</dt><dd>' + (info.localIps && info.localIps.length ? info.localIps.map(esc).join(', ') : '—') + ' / UDP ' + PORT + '</dd><dt>外观 / 省电</dt><dd>' + esc(appearancePowerSummary()) + '</dd><dt>电量 / 温度</dt><dd>' + (info.batteryPct==null?'—':info.batteryPct + '%' + (info.charging?'（充电中）':'')) + ' · ' + (info.tempC==null?'—':info.tempC + '°C') + '</dd><dt>房间</dt><dd>' + esc(S.roomId) + ' · epoch ' + S.epoch + ' · 消息 ' + S.messages.length + ' 条</dd><dt>世界频道</dt><dd>强制加入 · 在线 ' + onlineWorld().length + ' / 共 ' + Object.keys(S.worldMembers).length + ' 人 · ' + S.squads.length + ' 个小群</dd><dt>中继 / 世界端口</dt><dd>UDP ' + MESH_PORT + ' · ' + (NATIVE.meshReady ? '已监听' : '未就绪') + '</dd></dl></div>';
   html += '<div class="card"><div class="eyebrow">DATA</div><div class="h2">本地数据</div><div class="sub">成员、消息、告警、事件复核记录保存在本机 WebView localStorage，不会上传外网。</div><div class="btn-row" style="margin-top:10px"><button class="btn danger sm" data-act="reset-all">重置全部演示数据</button></div></div>';
   html += '<div class="card flat"><div class="eyebrow">DISCLAIMER</div><div class="guide" style="margin-top:6px">本应用是 ResilMesh 项目的安卓端参考实现与演练工具：SOS、官方通知、事件复核与设备状态均仅在局域网房间内流转，不接入任何真实急救或应急指挥系统；所有规则结论与 AI 相关标识均需人工复核。真实紧急情况请拨打当地急救电话。</div></div>';
   return html;
@@ -1224,7 +1366,8 @@ function liveSig(){
     S.clusters.map(c => c.review_state).join(','),
     Object.values(S.members).map(m => [m.node_id, m.status, isOnline(m) ? 1 : 0, m.muted ? 1 : 0, m.name, m.battery, m.temp_c].join(':')).join(','),
     Object.keys(S.worldMembers).length, onlineWorld().length,
-    NATIVE.udpReady ? 1 : 0, (NATIVE.localIps || []).join(','), NATIVE.udpError || '', NATIVE.meshReady ? 1 : 0
+    NATIVE.udpReady ? 1 : 0, (NATIVE.localIps || []).join(','), NATIVE.udpError || '', NATIVE.meshReady ? 1 : 0,
+    EFFECTIVE_POWER, POWER.oledBlack ? 1 : 0, POWER.reduceMotion ? 1 : 0, THEME_PREF
   ].join('|');
 }
 function renderView(){
@@ -1283,6 +1426,11 @@ document.getElementById('view').addEventListener('click', e => {
   else if (act === 'confirm-alert') confirmAlert(id, true);
   else if (act === 'ignore-alert') ignoreAlert(id);
   else if (act === 'save-name') { const inp = document.getElementById('nameInput'); const v = sanitizeText(inp?inp.value:'', 24); if (!v) { toast('名称不能为空'); return; } S.masterName = v; save(); toast('已保存'); renderAll(); }
+  else if (act === 'set-theme') setThemePref(id);
+  else if (act === 'set-power') setPowerMode(id);
+  else if (act === 'toggle-auto-low') togglePowerOption('autoLowBattery');
+  else if (act === 'toggle-motion') togglePowerOption('reduceMotion');
+  else if (act === 'toggle-oled') togglePowerOption('oledBlack');
   else if (act === 'goto-events') switchTab('events');
   else if (act === 'goto-home') switchTab('home');
   else if (act === 'goto-network') switchTab('network');
@@ -1329,35 +1477,50 @@ window.__nativeBack = function(){
   return false;
 };
 
-refreshInfo();
-syncSystemBars();
-updateChrome(); renderTabbar(); renderView();
-onVisibleInterval(pollNative, 240);
-onVisibleInterval(() => {
-  refreshInfo(); updateChrome();
-  if (UI.tab === 'home' || UI.tab === 'network') {
-    // 仅当页面没有处于文本输入/弹层状态且数据确有变化时才重建 DOM，并保留滚动位置
-    if (!document.getElementById('mask').classList.contains('show') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) {
-      if (liveSig() !== _liveSig) renderView();
-    }
-  }
-}, 1500);
-onVisibleInterval(() => { if (UI.tab === 'chat') refreshChatBody(false); }, 5000);
-// 世界频道在线状态巡检：设备掉线超过 8 秒后向其余设备广播最新在线列表
 let WORLD_SIG = '';
-onVisibleInterval(() => {
-  const sig = onlineWorld().map(w => w.node_id + ':' + (w.hops || 1)).sort().join(',');
-  if (sig !== WORLD_SIG) {
-    const first = (WORLD_SIG === '' && sig === '');
-    WORLD_SIG = sig;
-    if (!first) {
-      broadcastWorldState();
-      if (UI.tab === 'world' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) renderView(); else renderTabbar();
+refreshInfo();
+applyAppearance();
+applyPower();
+updateChrome(); renderTabbar(); renderView();
+if (!JOBS.length) startRuntimeJobs();
+function startRuntimeJobs(){
+  for (const id of JOBS) clearInterval(id);
+  JOBS.length = 0;
+  if (document.hidden) return;
+  const pr = powerProfile();
+  JOBS.push(setInterval(pollNative, pr.poll));
+  JOBS.push(setInterval(() => {
+    refreshInfo(); applyPower(); updateChrome();
+    if (UI.tab === 'home' || UI.tab === 'network') {
+      // 仅当页面没有处于文本输入/弹层状态且数据确有变化时才重建 DOM，并保留滚动位置
+      if (!document.getElementById('mask').classList.contains('show') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) {
+        if (liveSig() !== _liveSig) renderView();
+      }
     }
-  }
-}, 2000);
+  }, pr.info));
+  JOBS.push(setInterval(() => { if (UI.tab === 'chat') refreshChatBody(false); }, pr.chatBody));
+  // 世界频道在线状态巡检：设备掉线超过 8 秒后向其余设备广播最新在线列表
+  JOBS.push(setInterval(() => {
+    const sig = onlineWorld().map(w => w.node_id + ':' + (w.hops || 1)).sort().join(',');
+    if (sig !== WORLD_SIG) {
+      const first = (WORLD_SIG === '' && sig === '');
+      WORLD_SIG = sig;
+      if (!first) {
+        broadcastWorldState();
+        if (UI.tab === 'world' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) renderView(); else renderTabbar();
+      }
+    }
+  }, pr.world));
+}
+function onAppResume(){
+  startRuntimeJobs();
+  refreshInfo(); applyPower(); updateChrome(); pollNative();
+  if (UI.tab === 'settings') renderView();
+}
+window.__onAppResume = onAppResume;
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { refreshInfo(); updateChrome(); pollNative(); }
+  if (document.hidden) { for (const id of JOBS) clearInterval(id); JOBS.length = 0; }
+  else onAppResume();
 });
 
 // 调试 / 自动化测试钩子
@@ -1371,7 +1534,9 @@ window.__RM = {
   buildBrief: buildBrief, switchTab: switchTab, pollNative: pollNative,
   sendWorldMsg: sendWorldMsg, setWorldScope: setWorldScope, broadcastWorldState: broadcastWorldState,
   worldOnline: onlineWorld, relayEndpoints: () => RELAY_ENDPOINTS,
-  setState: (s) => { S = s; }, freshState: freshState, save: save
+  setState: (s) => { S = s; }, freshState: freshState, save: save,
+  appearance: () => ({ theme: THEME_PREF, effectiveTheme: effectiveTheme(), themeBg: themeBg(), power: Object.assign({}, POWER), effectivePower: EFFECTIVE_POWER, profile: powerProfile(), jobs: JOBS.length }),
+  applyPower, startRuntimeJobs, setThemePref, setPowerMode, togglePowerOption
 };
 })();
 </script>

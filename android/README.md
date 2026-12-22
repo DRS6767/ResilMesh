@@ -1,22 +1,24 @@
-# ResilMesh 安卓端 · 主控包 & 分机包（v0.4.1）
+# ResilMesh 安卓端 · 主控包 & 分机包（v0.4.2）
 
 > 应急演练用的局域网自组网 App：**不依赖外网、不依赖服务器**。主控手机开热点或与分机连同一个 Wi-Fi，即可完成「发现 → 审批入群 → 群聊 / 官方通知 → SOS 求救与确认 → 事件复核 / 灾情简报 → 设备算力门槛」。
 >
+> **v0.4.2 新增：默认深色 + 多档省电**。首次启动即深色主题与 `#000000` OLED 纯黑底色，并同步原生启动窗口、WebView 背景与系统栏图标；「设置 → 外观与省电」提供深色 / 浅色 / 跟随系统与三档省电（智能省电默认 / 深度省电 / 均衡），支持低电量（≤ 20% 未充电）或高温（≥ 45°C）自动切深度省电、恢复后自动退出，可独立关闭动画与 OLED 纯黑；原生 `UdpBridge` 默认改用标准 Wi‑Fi 锁，新增 `setPowerMode` 按档位重取 Wi‑Fi 锁，并补齐 `WifiLock` 所需的 `WAKE_LOCK` 权限；版本号 0.4.2（versionCode 402），E2E 测试扩充到 149 项。
+>
 > **v0.3.0 新增：强制世界频道（打开即入、免审批、不可退出）+ 附近小群强制编组（每 6 人一组、组内隔离、不可退出）+ 多跳中继（直连不到主控的远端分机，经附近已接入分机中继接入，最多 4 跳）**。世界频道负责把附近所有人拉进同一个大聊天室，附近小群负责把大家强制拆成 6 人小组私聊，多跳中继负责把「相邻但较远」的设备串起来。
 >
-> **v0.4.1 新增：后台省电 + 跨平台一键构建**。原生 `MainActivity` 在 `onPause` 暂停 WebView 计时器（`pauseTimers()`）、`onResume` 恢复，退到后台后网页层不再空转 JS 定时器与动画，原生 UDP 线程仍继续收包排队；`build.py` 改为自动探测 JDK 17+ / Android SDK / 最新 build-tools（兼容 build-tools 34–36 与 android-34+，Windows / macOS / Linux 通用），新增 Windows `build.bat`；E2E 测试支持在 `tests/` 下 `npm install` 直接运行；版本号 0.4.1（versionCode 401），存储键与签名证书保持不变，覆盖安装不丢数据。
+> **v0.4.1：后台省电 + 跨平台一键构建**。原生 `MainActivity` 在 `onPause` 暂停 WebView 计时器（`pauseTimers()`）、`onResume` 恢复，退到后台后网页层不再空转 JS 定时器与动画，原生 UDP 线程仍继续收包排队；`build.py` 自动探测 JDK 17+ / Android SDK / 最新 build-tools，Windows / macOS / Linux 通用，新增 Windows `build.bat`。
 >
-> **v0.4.0：Apple HIG 风格重构 + 自动浅/深色 + 性能与省电优化**。双端页面按 Apple Human Interface Guidelines 重做（分组圆角卡片、系统语义色、清晰字体层级、44px 触控目标、纯色表面，去掉背景模糊/霓虹渐变/发光阴影与持续动画）；自动跟随系统浅/深色并同步原生状态栏、导航栏颜色与图标；周期轮询在页面不可见时暂停，数据未变化时不重建 DOM 并保留滚动位置。世界频道 / 附近小群 / 多跳中继能力全部保留，并加强「直连优先」：经中继期间仍定期探测主控，能直连会自动切回直连。
+> **v0.4.0：Apple HIG 风格重构 + 性能优化**。双端页面按 Apple Human Interface Guidelines 重做（分组圆角卡片、系统语义色、清晰字体层级、44px 触控目标、纯色表面，去掉背景模糊 / 霓虹渐变 / 发光阴影与持续动画）；周期轮询在页面不可见时暂停，数据未变化时不重建 DOM 并保留滚动位置；世界频道 / 附近小群 / 多跳中继能力全部保留，并加强「直连优先」。
 
 | 包 | 文件 | 包名 | 版本 | 大小 | SHA-256 |
 | --- | --- | --- | --- | ---: | --- |
-| 主控端 | `dist/ResilMesh-Master-v0.4.1.apk` | `com.resilmesh.master` | 0.4.1（versionCode 401） | 53,955 B | `2b10204d704382ba2c5d555b4fc48388397be767528d2b89f97ebffd7c063b0b` |
-| 分机端 | `dist/ResilMesh-Member-v0.4.1.apk` | `com.resilmesh.member` | 0.4.1（versionCode 401） | 53,955 B | `78cd52d61139492e3c3f175cd74df360cb35401379fc64e649c455dd52fa413b` |
+| 主控端 | `dist/ResilMesh-Master-v0.4.2.apk` | `com.resilmesh.master` | 0.4.2（versionCode 402） | 58,051 B | `9e7d9f95d60eca563620781a7fe0f785cef0cffaabaafaac65e9837b09ff121d` |
+| 分机端 | `dist/ResilMesh-Member-v0.4.2.apk` | `com.resilmesh.member` | 0.4.2（versionCode 402） | 58,051 B | `00539a4be5f11a5fdba10c80f9015088d9ccd9ec24396c21cd9ab9cc018744d9` |
 
 - 系统要求：Android 8.0 及以上（minSdk 26，targetSdk 34），需要系统 WebView（Android 8+ 默认自带）。
-- 权限仅 5 项：`INTERNET`、`ACCESS_NETWORK_STATE`、`ACCESS_WIFI_STATE`、`CHANGE_WIFI_MULTICAST_STATE`、`VIBRATE`。**不申请**位置、相机、麦克风、短信、通讯录、存储。
-- 签名：测试自签证书（RSA 2048，v1 + v2 + v3 签名方案，`apksigner verify` 通过），证书 DN `CN=ResilMesh Test, OU=Emergency Mesh, O=ResilMesh Project, L=Guangzhou, ST=Guangdong, C=CN`，SHA-256 指纹 `89526f4cf3c035865749878aec182db7f55d803beb08cef7aaca12ac637ae795`。两个包共用同一证书，**仅供自测，不是应用商店/生产发布签名**。
-- 从 v0.4.0 升级：包名、签名证书、本地存储键（`rm_master_v040` / `rm_member_v040`）全部不变，可直接覆盖安装并保留数据。
+- 权限共 6 项：`INTERNET`、`ACCESS_NETWORK_STATE`、`ACCESS_WIFI_STATE`、`WAKE_LOCK`（`WifiLock` 必需，普通权限无弹窗）、`CHANGE_WIFI_MULTICAST_STATE`、`VIBRATE`。**不申请**位置、相机、麦克风、短信、通讯录、存储。
+- 签名：测试自签证书（RSA 2048，完整写入 v1 + v2 + v3 签名；以 `--min-sdk-version 21` 执行 `apksigner verify` 三项均为 true，以清单 minSdk 26 校验时 v2 + v3 为 true），证书 DN `CN=ResilMesh Test, OU=Emergency Mesh, O=ResilMesh Project, L=Guangzhou, ST=Guangdong, C=CN`，SHA-256 指纹 `89526f4cf3c035865749878aec182db7f55d803beb08cef7aaca12ac637ae795`。两个包共用同一证书，**仅供自测，不是应用商店/生产发布签名**。
+- 从 v0.4.0 / v0.4.1 升级：包名、签名证书、本地存储键（`rm_master_v040` / `rm_member_v040`）全部不变，可直接覆盖安装并保留数据；新增外观 / 省电偏好单独存于 `rm_theme_v1` / `rm_power_v1`（首次启动使用默认深色 + 智能省电）。
 - 从 v0.3.0 及更早升级：包名相同可直接覆盖，但 v0.4.x 使用新的本地存储键 `rm_master_v040` / `rm_member_v040`，不会带入 v0.3.0 的旧状态（覆盖安装后以全新状态启动）。
 
 ---
@@ -26,8 +28,8 @@
 把两个 APK 传到手机，点开安装（首次需允许「安装未知来源应用」）；或电脑用 adb：
 
 ```bash
-adb install -r dist/ResilMesh-Master-v0.4.1.apk
-adb install -r dist/ResilMesh-Member-v0.4.1.apk
+adb install -r dist/ResilMesh-Master-v0.4.2.apk
+adb install -r dist/ResilMesh-Member-v0.4.2.apk
 # 卸载
 adb uninstall com.resilmesh.master
 adb uninstall com.resilmesh.member
@@ -123,14 +125,18 @@ adb uninstall com.resilmesh.member
 | **T27** | 看 B 的「设备」页与主控「世界」页 | B 显示「作为中继 · 正在帮助 1 台设备接入」；主控成员条 C 显示「中继 2 跳」 |
 | **T28** | 关闭 C 的「仅经中继接入」开关 | C 1–2 秒内自动回退直连主控（主控地址变回真实主控 IP，横幅中继字样消失）；B 的「正在帮助」回到 0 台 |
 | **T29** | 世界频道历史超过 50 条 / 长消息 | 新分机自动入频道时按 ≤5.2 KB 分片拉取最近 50 条世界消息与本组小群历史，不因 UDP 超长丢历史 |
+| **T30** | 双端首次安装启动（清除应用数据） | 默认深色主题 + `#000000` 纯黑底色；设置页「外观与省电」默认选中「深色 / 智能省电」，三个省电开关全部开启；状态栏 / 导航栏为深色图标方案 |
+| **T31** | 设置页切换「浅色 → 深色 → 跟随系统」 | 页面背景、卡片、状态栏 / 导航栏立即切换并持久化；杀进程重开保持上次选择；跟随系统时随系统深浅色变化 |
+| **T32** | 设置页切换「深度省电 / 均衡 / 智能省电」 | 卡片摘要、生效标签、Wi‑Fi 锁标签与轮询 / 心跳参数同步变化；主控 / 分机均无卡死或断连；重开后保持所选档位 |
+| **T33** | 电量降到 ≤ 20%（未充电）或温度 ≥ 45°C，再充电至 80% | 自动切到深度省电并显示「低电量 N% / 高温 N°C → 自动深度省电」；恢复后自动回到原档位；关闭「低电量自动深度省电」后不再自动切换；关闭 OLED 纯黑后深色底色变为 `#111113` |
 
 ---
 
 ## 4. 界面预览
 
-截图取自与 APK 内完全相同的 `assets/www/index.html`（v0.4.0 界面，v0.4.1 未改视觉与布局，仅版本号 0.4.0→0.4.1，部分截图底部“应用版本”仍显示 v0.4.0），在 Chromium 移动视口（390×844，2x）下注入模拟 NativeBridge 渲染，用于预览界面；**不是真机截屏**。颜色自动跟随系统浅/深色，以下为浅色主图与深色/窄屏/弹层补充图。
+截图取自与 APK 内完全相同的 `assets/www/index.html`（v0.4.2，默认深色主题 + 智能省电），在 Chromium 移动视口（390×844 @2x）下注入模拟 NativeBridge 渲染，用于预览界面；**不是真机截屏**。v0.4.2 默认深色 / OLED 纯黑，另附省电面板、低电量自动降档与浅色主题补充图。
 
-**主控端（6 个底部 Tab：总览 / 世界 / 事件 / 聊天 / 分机 / 设置）**
+**主控端（6 个底部 Tab：总览 / 世界 / 事件 / 聊天 / 分机 / 设置，默认深色）**
 
 | 总览 | 世界（强制频道 + 小群） | 事件 |
 | --- | --- | --- |
@@ -140,7 +146,7 @@ adb uninstall com.resilmesh.member
 | --- | --- | --- |
 | ![主控-聊天](screenshots/master_chat.png) | ![主控-分机](screenshots/master_network.png) | ![主控-设置](screenshots/master_settings.png) |
 
-**分机端（5 个底部 Tab：世界 / 聊天 / 求救 / 设备 / 设置）**
+**分机端（5 个底部 Tab：世界 / 聊天 / 求救 / 设备 / 设置，默认深色 + 单机演示）**
 
 | 世界频道（强制加入） | 我的附近小群（强制编组） | 聊天 |
 | --- | --- | --- |
@@ -150,15 +156,15 @@ adb uninstall com.resilmesh.member
 | --- | --- | --- |
 | ![分机-求救](screenshots/member_sos.png) | ![分机-设备](screenshots/member_device.png) | ![分机-设置](screenshots/member_settings.png) |
 
-**v0.4.0 深色 / 弹层 / 冷却 / 320px 窄屏补充**
+**v0.4.2 省电 / 浅色补充（另 9 张，共 21 张）**
 
-| 主控-总览（深色） | 主控-世界（深色） | 分机-世界（深色） | 分机-设备（深色） |
+| 主控-省电面板 | 主控-深度省电 | 主控-低电量自动降档 | 分机-省电面板 |
 | --- | --- | --- | --- |
-| ![主控-总览-深色](screenshots/master_home_dark.png) | ![主控-世界-深色](screenshots/master_world_dark.png) | ![分机-世界-深色](screenshots/member_world_dark.png) | ![分机-设备-深色](screenshots/member_device_dark.png) |
+| ![主控-省电面板](screenshots/master_power_panel.png) | ![主控-深度省电](screenshots/master_power_ultra.png) | ![主控-低电量](screenshots/master_power_lowbattery.png) | ![分机-省电面板](screenshots/member_power_panel.png) |
 
-| 主控-重置确认弹层 | 分机-SOS 冷却态 | 主控-世界 320px | 分机-世界 320px（深色） |
-| --- | --- | --- | --- |
-| ![主控-重置弹层](screenshots/master_reset_sheet.png) | ![分机-SOS-冷却](screenshots/member_sos_cooldown.png) | ![主控-世界-320](screenshots/master_world_320.png) | ![分机-世界-320-深色](screenshots/member_world_320_dark.png) |
+| 分机-低电量自动降档 | 主控-浅色总览 | 主控-浅色设置 | 分机-浅色世界 | 分机-浅色设置 |
+| --- | --- | --- | --- | --- |
+| ![分机-低电量](screenshots/member_power_lowbattery.png) | ![主控-浅色总览](screenshots/master_home_light.png) | ![主控-浅色设置](screenshots/master_settings_light.png) | ![分机-浅色世界](screenshots/member_world_light.png) | ![分机-浅色设置](screenshots/member_settings_light.png) |
 
 ---
 
@@ -171,7 +177,7 @@ adb uninstall com.resilmesh.member
 - **事件**：实时 SOS 告警区；9 起种子事件簇（2 critical / 5 high / 2 medium）；筛选、复核、一键生成七节/五小节灾情简报并可复制。
 - **聊天**：房间消息流、`普通消息 | 官方通知` 切换、`msg_id` 去重。
 - **分机**：本机 IP、`UDP 47820`（房间）/ `UDP 47900`（中继/世界广播）状态、成员管理（电量/温度/算力/禁言/移出并轮换 epoch；经中继成员带虚拟地址与跳数标记）。
-- **设置**：主控名称、联调步骤（含世界频道/小群/中继说明）、本机设备信息、重置全部演示数据、交互规则（7 条）。
+- **设置**：主控名称、**外观与省电**（主题深色 / 浅色 / 跟随系统；省电智能 / 深度 / 均衡；低电量自动深度省电、关闭动画与过渡、OLED 纯黑背景三个开关；当前生效标签与 Wi‑Fi 锁状态）、联调步骤（含世界频道/小群/中继说明）、本机设备信息（含外观 / 省电摘要）、重置全部演示数据、交互规则（7 条）。
 - **协议行为**：保留 v0.2.0 全部房间协议；新增世界频道与小群协议（见第 6 节）；远端中继成员在主控内部用虚拟地址 `r:<relayId>:<nodeId>` 标识，发送时自动封装 `r_down` 交给中继节点，因此审批/聊天/禁言/官方通知/SOS 确认都无需区分直连还是中继。
 
 ### 5.2 分机端（`ResilMesh 分机`）
@@ -180,7 +186,7 @@ adb uninstall com.resilmesh.member
 - **世界频道（强制加入）**：打开即尝试接入，发现主控后自动发 `world_join`；不需要主控审批，被拒绝/被移出/未审批/禁言都不影响世界频道；无退出入口；消息本地待发队列在未接入时排队、接入后自动发送；带发送中/排队/失败重发状态；支持历史分片同步；世界页成员条显示直连/经中继 N 跳。
 - **附近小群（强制编组）**：由主控按接入顺序**强制自动编组**，每 6 人一组（1组、2组…），不可自选、不可退出；分机「世界」页第二个 chip 切到「我的附近小群 · N组（强制）」；小群消息只转发给本组成员并单独保存/历史同步，不混入世界频道；首次编组/换组时有 Toast 提示。
 - **多跳中继**：默认作为中继帮助别人（可在设置关闭「作为中继」）；直连优先（重新搜索前 1.5 s 不收中继 Offer，收到真实主控直连应答优先回直连；已挂中继时每 2.5 s 绕过中继直连探测主控，能直连就自动切回并通知下游刷新跳数）；直连一直失败才挂附近中继（1～4 跳）；中继节点用 UDP 47900 广播 `r_disc` / 回应 `r_offer`，下游 `r_attach` → `r_attached` 后所有发往主控的报文自动包成 `r_up` 经中继上送，主控下行包 `r_down` 由中继逐级/按下游表投递，支持链式多跳；6 s 中继超时重搜、12 s 下游失联清理、切换直连时发 `r_detach` 让中继立刻清理；设置里有「仅经中继接入（测试用）」开关便于同网段真机验证 2 跳。
-- **聊天 / SOS / 设备 / 设置 / 返回键**：保留 v0.2.0 全部能力；设备页新增「上行链路（直连 / 经中继 N 跳）」「作为中继：正在帮助 N 台设备接入」「世界频道」「我的附近小群」「中继/世界端口 UDP 47900」；设置页新增「作为中继」「仅经中继接入（测试用）」卡片；非聊天页返回先回聊天页，聊天页再按返回交还系统退出（世界页按返回也先回聊天页）。
+- **聊天 / SOS / 设备 / 设置 / 返回键**：保留 v0.2.0 全部能力；设备页新增「上行链路（直连 / 经中继 N 跳）」「作为中继：正在帮助 N 台设备接入」「世界频道」「我的附近小群」「中继/世界端口 UDP 47900」；设置页新增「外观与省电」「作为中继」「仅经中继接入（测试用）」卡片；非聊天页返回先回聊天页，聊天页再按返回交还系统退出（世界页按返回也先回聊天页）。
 
 ### 5.3 世界频道 / 小群 / 中继规则要点
 
@@ -192,7 +198,7 @@ adb uninstall com.resilmesh.member
 
 ### 5.4 v0.4.0 Apple HIG 与性能优化
 
-- **视觉系统**：自动跟随系统浅/深色（`prefers-color-scheme`），`values/` 与 `values-night/` 两套原生主题同步启动背景与强调色；纯色分组卡片（圆角 16/22/28px）、iOS 风格语义色（系统蓝 `#007aff`、绿、红、橙、紫、青）、统一字体层级与间距；主控/分机分别使用蓝色/绿色品牌图标块，主要操作统一系统蓝；行内危险操作改为红 tint + 红字，避免大块红色按钮的压迫感。
+- **视觉系统**：v0.4.2 起默认深色 + OLED 纯黑，可手动切换深色 / 浅色 / 跟随系统；`values/` 与 `values-night/` 两套原生主题同步启动背景与强调色；纯色分组卡片（圆角 16/22/28px）、iOS 风格语义色（系统蓝 `#007aff`、绿、红、橙、紫、青）、统一字体层级与间距；主控/分机分别使用蓝色/绿色品牌图标块，主要操作统一系统蓝；行内危险操作改为红 tint + 红字，避免大块红色按钮的压迫感。
 - **原生联动**：`MainActivity` 新增 `NativeUi.setSystemBars('light'|'dark')` JS 桥，页面主题变化与分屏/系统切换外观时同步状态栏、导航栏背景色与图标深浅（`WindowInsetsController`，兼容 API 26 旧版 `SYSTEM_UI_FLAG_LIGHT_*` 回退）。
 - **无障碍与 HIG**：交互控件最小 44px 触控高度、正文 15–16px、最小字号 12px；底部 Tab 加 `aria-current`，算力开关为真实 `role="switch"` + `aria-checked`；输入框全部有 `aria-label`/`placeholder`，Toast 用 `role="status" aria-live="polite"`；键盘 `:focus-visible` 2px 系统焦点环；移除弹层顶部无功能拖拽条；`prefers-reduced-motion` 时关闭过渡。
 - **性能与省电**：
@@ -213,11 +219,28 @@ adb uninstall com.resilmesh.member
   - build-tools 选已安装的最高版本（要求含 `aapt2/d8/zipalign/apksigner`，兼容 34.x 与 36.0.0 等新版本；Windows 自动处理 `.exe` / `.bat`）；platform 优先 `android-34`，没有则用已安装的最高版本（≥34），`minSdk 26 / targetSdk 34` 保持不变。
   - Windows 可直接双击 `build.bat`（优先 `py -3`，其次 `python`）。
 - **测试工程化**：`tests/package.json` 声明 `jsdom` 开发依赖；`tests/e2e_protocol.cjs` 按 `JSDOM_PATH` → 本地 `node_modules` → `/tmp/rmtest/node_modules` 顺序解析，`cd tests && npm install && npm test` 即可。
-- **仓库清理与许可证**：根 `LICENSE` 统一为 CC BY-NC 4.0 + NO CLAUDE；`dist/` 只保留 v0.4.1 两个 APK；忽略 `android/build/`、`node_modules/`、`.agents/`、旧版 APK。
+- **仓库清理与许可证**：根 `LICENSE` 统一为 CC BY-NC 4.0 + NO CLAUDE；`dist/` 只保留最新两个 APK；忽略 `android/build/`、`node_modules/`、`.agents/`、旧版 APK。
+
+### 5.6 v0.4.2 变更
+
+- **默认深色 + OLED 纯黑**：`<html data-theme="dark">` 为默认，页面 `:root` 直接定义深色语义变量，`html[data-theme="light"]` 覆盖浅色；`meta color-scheme="dark light"`、`theme-color=#000000`；`MainActivity` 启动即以深色参数绘制系统栏（`applySystemBars(true)`）、WebView 背景 `#000000`，`values/colors.xml` 与 `values/styles.xml` 同步改为深色启动主题。深色底色在开启「OLED 纯黑背景」（默认开）时为 `#000000`，关闭后为 `#111113`。
+- **主题偏好**：新增 `rm_theme_v1`（`dark` / `light` / `system`）与 `rm_power_v1` 本地存储；「设置 → 外观与省电」提供三段控件与三个 `role="switch"` 开关；主题切换立即调用 `NativeUi.setSystemBars` 同步系统栏，跟随系统时监听 `prefers-color-scheme` 变化；`MainActivity.onConfigurationChanged` 交由页面 `__syncSystemBars()` 重新解析主题（避免原生与页面状态不一致）。
+- **三档省电 `POWER_PROFILES`**：
+
+| 模式 | poll | sched | uiTick | info | chat | world | discover | hb | ping | linkTimeout | Wi‑Fi 锁 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 均衡 `balanced` | 160 | 300 | 360 | 1000 | 900 | 1500 | 1200 | 2000 | 2000 | 8000 | `WIFI_MODE_FULL_HIGH_PERF` |
+| 智能省电 `smart`（默认） | 240 | 400 | 500 | 1600 | 1500 | 2000 | 1600 | 2500 | 3000 | 8000 | `WIFI_MODE_FULL` |
+| 深度省电 `ultra` | 600 | 1000 | 1100 | 2200 | 3000 | 4000 | 3000 | 4500 | 7000 | 12000 | `WIFI_MODE_FULL` |
+
+- **自动深度省电**：`autoLowBattery` 开启时，若 `batteryPct ≤ 20 && !charging` 或 `tempC ≥ 45`，自动切到 `ultra`（不改写用户保存的 `POWER.mode`）；恢复充电或电量 > 20% 且温度 < 45°C 后自动回退原档位；设置卡片以 amber chip 显示触发原因（如「低电量 15% → 自动深度省电」）。
+- **动效 / 振动 / UI 刷新**：`data-motion="off"` 时禁用过渡与开关动画；`ultra` 下静默 `< 60 ms` 普通振动（SOS 长振动与冷却等关键反馈保留）；分机 `scheduler()` 与 `uiTick` 改读 `powerProfile()`，`uiTick` 仅在 SOS 页更新进度环；`deviceSig` 纳入省电状态避免无谓重绘；省电档位变化时重建周期任务。
+- **原生 Wi‑Fi 锁与生命周期**：`UdpBridge` 默认获取标准锁 `WIFI_MODE_FULL`（旧版默认 `WIFI_MODE_FULL_HIGH_PERF`，射频更耗电）；新增 `setPowerMode` 命令，仅 `balanced` 时切到 `WIFI_MODE_FULL_HIGH_PERF`，`smart` / `ultra` 保持标准锁，切换时释放旧锁并重新创建；`info()` 增加系统省电模式布尔值 `systemSaver`；清单补齐 `android.permission.WAKE_LOCK`（`WifiLock` 文档要求），权限从 5 项变为 6 项；`MainActivity.onResume` 调 `window.__onAppResume()`，回前台立即补一次信息刷新、省电评估与轮询。
+- **版本与测试**：双端 `VERSION = '0.4.2'`、Manifest `versionCode 402 / versionName 0.4.2`；`e2e_protocol.cjs` 新增第 18 节 26 项（默认深色、主题切换 / 持久化、OLED 纯黑开关、动画开关、分机省电面板、原生 `setPowerMode` 三档、低电量 15% 自动深度省电与恢复 80% 自动退出），并把 3 跳回显断言改为异步 `until` 等待；测试总数 **149 项**。
 
 ---
 
-## 6. 协议速查（v0.4.1 演练版）
+## 6. 协议速查（v0.4.2 演练版）
 
 传输：UDP，明文 JSON（UTF-8，无加密、无鉴权，仅限可信局域网演练）。
 
@@ -246,7 +269,7 @@ adb uninstall com.resilmesh.member
 
 | 方向 | `t` | 关键字段 | 说明 |
 | --- | --- | --- | --- |
-| 分机 → 主控 | `world_join` / `world_hb` | `node_id`, `name`, `model`, `battery`, `charging`, `temp_c`, `opt_in` | 自动加入世界频道 / 世界心跳（2.5 s；所有非搜索状态都发，包括待审批/被拒/被移出） |
+| 分机 → 主控 | `world_join` / `world_hb` | `node_id`, `name`, `model`, `battery`, `charging`, `temp_c`, `opt_in` | 自动加入世界频道 / 世界心跳（默认智能省电 2.5 s；深度省电 4.5 s，均衡 2.0 s；所有非搜索状态都发，包括待审批/被拒/被移出） |
 | 主控 → 分机 | `world_ack` | `world_id`, `world_name`, `online`, `total`, `members[]`(≤40), `squad:{id,name,cap,online,members[]}`, `ts` | 世界频道接入确认 + 自己的附近小群信息（首次/心跳回包） |
 | 主控 → 分机 | `world_msgs` / `squad_msgs` | `msgs[]`（`squad_msgs` 另带 `squad_id`） | 入频道/心跳时分片补发最近 50 条世界消息 / 最近 30 条本组小群消息 |
 | 主控 → 分机 | `world_state` | `online`, `total`, `members[]`, `ts` | 世界成员/在线变化广播（每 2 s 巡检 + 新成员加入时） |
@@ -268,7 +291,7 @@ adb uninstall com.resilmesh.member
 | 下游/中继 → 上级中继或主控房间端口 | `r_up` | `from`, `relay_id`, `rid`, `hop`, `ttl`, `payload` | 上行信封：把原本发往主控的包封进去；中继转发时 `hop+1`、`ttl-1`，`relay_id` 更新为自己的 `node_id`；主控收到后记录最近一次中继房间端点并还原 `payload` 处理，来源地址写成虚拟地址 `r:<relayId>:<from>` |
 | 主控 → 中继 → 下游 | `r_down` | `to`, `rid`, `ttl`, `payload` | 下行信封：主控发给虚拟地址 `r:<relayId>:<nodeId>` 的包封装成 `r_down` 发给该中继；中继若 `to` 是自己则解包给上层，若下游表有目标则投递到其房间端口，否则向所有下游以 47900 逐级转发（`ttl-1`）；`rid` 去重 8 s，`ttl≤0` 丢弃 |
 
-关键常量：`SQUAD_SIZE = 6`、`WORLD_MAX = 200`、`RELAY_MAX_HOPS = 4`（信封 `ttl` 初始 6）、世界心跳 2.5 s、世界在线阈值 8 s、中继发现间隔 ~1.6–2 s、中继等待 `master_here` 超时 6 s、下游表失联清理 12 s、直连优先窗口 1500 ms、中继期间直连探测间隔 2.5 s。
+关键常量：`SQUAD_SIZE = 6`、`WORLD_MAX = 200`、`RELAY_MAX_HOPS = 4`（信封 `ttl` 初始 6）、世界在线阈值 8 s、中继等待 `master_here` 超时 8 s（深度省电 12 s）、下游表失联清理 12 s、直连优先窗口 1500 ms。周期定时按省电档位取值（默认智能省电）：世界心跳 2.5 s、中继发现 ~1.6 s、中继期间直连探测 2.5 s、中继挂载重发 1.5 s；深度省电分别为 4.5 s / 3.0 s / 4.5 s / 2.0 s，均衡分别为 2.0 s / 1.2 s / 2.0 s / 1.2 s。
 
 ---
 
@@ -278,20 +301,20 @@ adb uninstall com.resilmesh.member
 android/
 ├── build.py / build.bat        # 无 Gradle 一键构建（自动探测 JDK/SDK，Windows/Linux/macOS 通用）
 ├── common/java/com/resilmesh/app/
-│   ├── MainActivity.java       # WebView 容器、浅/深色主题与系统栏同步、前后台 pauseTimers/resumeTimers、NativeBridge/NativeUi 注入、返回键钩子
-│   └── UdpBridge.java          # JS↔原生桥：info()/cmd(json)/poll()；两个 DatagramSocket（房间临时端口 + 47900 中继/世界广播口），队列 400、WifiLock/MulticastLock、振动/toast/常亮
+│   ├── MainActivity.java       # WebView 容器、默认深色启动与系统栏同步、前后台 pauseTimers/resumeTimers、NativeBridge/NativeUi 注入、返回键钩子
+│   └── UdpBridge.java          # JS↔原生桥：info()/cmd(json)/poll()；两个 DatagramSocket（房间临时端口 + 47900 中继/世界广播口），队列 400、标准/高性能 WifiLock、MulticastLock、setPowerMode、振动/toast/常亮
 ├── master/
-│   ├── AndroidManifest.xml     # com.resilmesh.master（versionName 0.4.1 / versionCode 401）
-│   ├── res/                    # 字符串、浅/深主题（values / values-night）、自适应矢量图标
-│   └── assets/www/index.html   # 主控单页：Apple HIG UI + 房间/世界/小群/虚拟中继地址转发协议
+│   ├── AndroidManifest.xml     # com.resilmesh.master（versionName 0.4.2 / versionCode 402）
+│   ├── res/                    # 字符串、默认深色主题（values 深色 + values-night）、自适应矢量图标
+│   └── assets/www/index.html   # 主控单页：Apple HIG UI + 默认深色/三档省电 + 房间/世界/小群/虚拟中继地址转发协议
 ├── member/
-│   ├── AndroidManifest.xml     # com.resilmesh.member（versionName 0.4.1 / versionCode 401）
-│   ├── res/                    # 浅/深主题（values / values-night）、自适应矢量图标
-│   └── assets/www/index.html   # 分机单页：Apple HIG UI + 房间/世界/小群/中继上下行与仅中继测试开关
+│   ├── AndroidManifest.xml     # com.resilmesh.member（versionName 0.4.2 / versionCode 402）
+│   ├── res/                    # 默认深色主题（values + values-night）、自适应矢量图标
+│   └── assets/www/index.html   # 分机单页：Apple HIG UI + 默认深色/三档省电 + 房间/世界/小群/中继上下行与仅中继测试开关
 ├── keystore/resilmesh-release.jks   # 测试签名（alias: resilmesh；store/key 口令: resilmesh2026）
-├── tests/                      # package.json + e2e_protocol.cjs（jsdom 端到端测试，122 项断言）
-├── screenshots/                # 界面预览截图 20 张（390×844 @2x，v0.4.0 界面；含浅/深色、弹层、冷却、320px）
-└── dist/                       # 最新签名 APK（v0.4.1 主控 + 分机）
+├── tests/                      # package.json + e2e_protocol.cjs（jsdom 端到端测试，149 项断言）
+├── screenshots/                # 界面预览截图 21 张（390×844 @2x，v0.4.2 默认深色 + 省电/浅色补充）
+└── dist/                       # 最新签名 APK（v0.4.2 主控 + 分机）
 ```
 
 ### 构建
@@ -327,7 +350,16 @@ JSDOM_PATH=/path/to/node_modules/jsdom node tests/e2e_protocol.cjs
 
 测试用 jsdom 同时加载主控页与最多 8 个分机页（A/B/D/E/P/Q/R/S），注入假 NativeBridge（含 `meshReady` / `meshPort:47900`），通过内存 UDP 总线按「主控 47820 房间口、分机临时房间口、所有设备 47900 中继口、255.255.255.255 广播 / 127.0.0.1 回环 / 定向单播」路由，并可用 `bus.allow` 做拓扑隔离，真实 DOM 点击驱动：
 
-1. 启动与身份生成；2. 局域网发现 → pending → 主控 UI 批准 → 入群同步历史；3. 双向聊天与主控官方通知；4. SOS：提前松手取消、长按 1.2 s 触发、主控弹窗确认、`ref_msg_id` 官方确认、10 s 冷却；5. 禁言 UI 与 `0x2003`、禁言下 SOS 放行、解除；6. 移出 → `epoch 1→2` → 重新申请 → 再批准 → epoch 2 恢复聊天；7. 离线 SOS 发件箱 → 入群自动补发 → 主控确认；8. 同 `msg_id` 的 SOS / chat 去重；9. 非成员 `0x2002`；10. 成员伪造 `kind=official` 失效；11. 8 秒断线检测 → 自动重连（epoch 保持）；12. 事件复核与简报、成员改名；13. 算力门槛；14. 单机演示聊天自动回复与 SOS 自动确认、退出演示后改名 + 手动 IP 发现 → 审批 → 加入；15. 大历史分片同步（50 条约 1.5 KB 中文大消息，主控→分机单包最大 4890 字节 ≤ 8000）；16. **强制世界频道**：5/6 个 Tab、默认世界页、无需审批自动入频道、待审批/被拒仍能发言、世界消息不进房间流、主控世界广播到达待审批分机；17. **附近小群强制编组**：每 6 人自动分组（7/8/9 号成员溢出到 2组）、同组互通、跨组隔离、小群消息不混入世界频道、世界频道跨组互通、主控小群切换条；18. **多跳中继**：拓扑隔离下远端 R 自动经 B 接入（2 跳：世界频道、房间待审批、主控世界消息回显、房间聊天、主控回复、SOS 与确认、B 设备页 1 台、主控「中继 2 跳」标记）；3 跳链式 S→R→B→主控（世界消息 3 跳标记、R 下游表、B 只直连 1 台）；19. **仅经中继测试开关**：Q 开启后跳过直连自动挂中继（2 跳）→ 关闭后 1–2 秒恢复直连；中继下线清理 `r_detach`；20. 返回键钩子；21. 8 个窗口 0 脚本错误。
+1. 启动与身份生成；2. 局域网发现 → pending → 主控 UI 批准 → 入群同步历史；3. 双向聊天与主控官方通知；4. SOS：提前松手取消、长按 1.2 s 触发、主控弹窗确认、`ref_msg_id` 官方确认、10 s 冷却；5. 禁言 UI 与 `0x2003`、禁言下 SOS 放行、解除；6. 移出 → `epoch 1→2` → 重新申请 → 再批准 → epoch 2 恢复聊天；7. 离线 SOS 发件箱 → 入群自动补发 → 主控确认；8. 同 `msg_id` 的 SOS / chat 去重；9. 非成员 `0x2002`；10. 成员伪造 `kind=official` 失效；11. 8 秒断线检测 → 自动重连（epoch 保持）；12. 事件复核与简报、成员改名；13. 算力门槛；14. 单机演示聊天自动回复与 SOS 自动确认、退出演示后改名 + 手动 IP 发现 → 审批 → 加入；15. 大历史分片同步（50 条约 1.5 KB 中文大消息，主控→分机单包最大 4890 字节 ≤ 8000）；16. **强制世界频道**：5/6 个 Tab、默认世界页、无需审批自动入频道、待审批/被拒仍能发言、世界消息不进房间流、主控世界广播到达待审批分机；17. **附近小群强制编组**：每 6 人自动分组（7/8/9 号成员溢出到 2组）、同组互通、跨组隔离、小群消息不混入世界频道、世界频道跨组互通、主控小群切换条；18. **多跳中继**：拓扑隔离下远端 R 自动经 B 接入（2 跳：世界频道、房间待审批、主控世界消息回显、房间聊天、主控回复、SOS 与确认、B 设备页 1 台、主控「中继 2 跳」标记）；3 跳链式 S→R→B→主控（世界消息 3 跳标记、R 下游表、B 只直连 1 台）；19. **仅经中继测试开关**：Q 开启后跳过直连自动挂中继（2 跳）→ 关闭后 1–2 秒恢复直连；中继下线清理 `r_detach`；20. 返回键钩子；21. 8 个窗口 0 脚本错误；22. **默认深色与多档省电（v0.4.2，26 项断言）**：主控 / 分机默认 `data-theme=dark`、`data-power=smart`、`theme-color=#000000`、无本地存储覆盖；主题切换与持久化；OLED 纯黑开关、动画开关；分机设置面板与三段控件；三档省电切换时原生桥收到 `setPowerMode smart/ultra/balanced`；分机 `powerProfile()` 生效；低电量 15%（未充电）自动深度省电并显示低电量原因，充电到 80% 自动恢复；温度 ≥ 45°C 自动深度省电；关闭自动深度省电后不再触发。
+
+**v0.4.2 验证记录（2026-12-23，Windows 笔记本本地构建）**
+
+- 构建：`python build.py` 自动探测 JDK 17.0.20.1+1（`D:\KazumiDev\jdk`）+ Android SDK（`C:\Users\DRS\AppData\Local\Android\Sdk`，`build-tools/36.0.0` + `platforms/android-34`），零参数构建主控 + 分机两个 APK，用时约 40 s；`apksigner verify` 以清单 minSdk 26 校验 v2 + v3 通过，追加 `--min-sdk-version 21` 校验 v1 + v2 + v3 全部 true；`zipalign -c 4` 通过，证书指纹不变（`89526f4c…ae795`）。
+- 内容校验：主控 APK **58,051 B**（`assets/www/index.html` 116,952 B，`classes.dex` 20,204 B），SHA-256 `9e7d9f95d60eca563620781a7fe0f785cef0cffaabaafaac65e9837b09ff121d`；分机 APK **58,051 B**（`assets/www/index.html` 133,884 B，`classes.dex` 20,204 B），SHA-256 `00539a4be5f11a5fdba10c80f9015088d9ccd9ec24396c21cd9ab9cc018744d9`；包内 HTML 与源码逐字节一致，包含 `VERSION = '0.4.2'`、`rm_theme_v1` / `rm_power_v1`、`POWER_PROFILES`、`setPowerMode`；清单 `versionCode=402 / versionName=0.4.2`，权限 6 项（新增 `WAKE_LOCK`，用于 `WifiLock`）。
+- 端到端协议测试：`node e2e_protocol.cjs` → **通过 149 项，失败 0 项**（新增第 18 节 26 项深色 / 省电断言全部通过）。
+- 真实浏览器（Chromium 390×844 @2x，注入 NativeBridge / NativeUi 桩）：主控 6 Tab + 分机 5 Tab（含分机小群视图）× 浅/深色 + 320px 窄屏设置页共 **25 个页面 / 主题组合**全量审计，`对比度失败 0 / 触控目标失败 0 / 横向溢出 0 / 过小字号 0 / 问题页面 0`；外部请求 0、控制台错误 0；交互验证：默认深色 + `#000000`、主题切换调用 `setSystemBars dark/light`、三档省电调用 `setPowerMode smart/ultra/balanced`、低电量 15%（主控）/ 18%（分机）自动切 `ultra` 并显示原因、恢复 80% 自动回 `smart`、关闭 OLED 纯黑后 `theme-color=#111113`。
+- 界面：重新生成 **21 张** 截图（390×844 @2x，默认深色主图 12 张 + 省电 / 浅色补充 9 张）到 `screenshots/`，全部来自 v0.4.2 页面。
+- 说明：因构建工具版本不同（34.0.0 vs 36.0.0），APK 字节哈希以本记录（Windows 笔记本构建）为准。
 
 **v0.4.1 验证记录（2026-12-22，Windows 笔记本本地构建）**
 
@@ -355,7 +387,7 @@ JSDOM_PATH=/path/to/node_modules/jsdom node tests/e2e_protocol.cjs
 
 ## 8. 已知限制与排障
 
-- **未做真机 / 模拟器运行验证**：本次验证环境为无 Android 设备的笔记本（Windows）与云主机（Linux），只完成了本机工具链构建、签名/对齐/清单/dex 静态校验、jsdom 端到端协议测试（122 项）与 Chromium 视口渲染检查。APK 可安装性与真实 Wi-Fi 下的收发依赖用户真机首测；若遇问题请反馈现象（横幅状态、IP、同网段与否）。
+- **未做真机 / 模拟器运行验证**：本次验证环境为无 Android 设备的笔记本（Windows）与云主机（Linux），只完成了本机工具链构建、签名/对齐/清单/dex 静态校验、jsdom 端到端协议测试（149 项）与 Chromium 视口渲染检查。APK 可安装性与真实 Wi-Fi 下的收发依赖用户真机首测；若遇问题请反馈现象（横幅状态、IP、同网段与否）。`WAKE_LOCK` 权限已补齐，真机首次启动可确认系统未提示额外授权。
 - **同机双开与 47900 端口**：两个 App 都绑定 UDP 47900（`SO_REUSEADDR`），Android 对同端口多 socket 的广播/单播投递可能只命中一个，导致同机双开的「世界频道人数/小群编组/中继」不稳定；请优先用 2～3 台真机测试世界频道与小群，同机双开仍可测 47820 房间流程。
 - **同网段中继不会自动绕远**：默认直连优先；在同一 Wi-Fi 下所有手机都能直接发现主控，因此不会自动挂中继。真机体验 2 跳请用分机设置「仅经中继接入（测试用）」；3 跳以上需要真实隔离拓扑（或 E2E 拓扑隔离用例）。同一局域网内中继仅提高覆盖/演练多跳机制，不代表绕路更快。
 - **中继是应用层转发**：一个分机同时只挂一个上级中继；同一时刻只保留最近一次 `r_up` 的中继端点作为下行出口；主控不参与中继选举、不做路径优化；中继节点离线后下游 6 s 超时重新搜索，可能回退直连或换一个中继；`r_down` 在链式多跳中对所有下游逐个泛洪（依赖 `ttl` 与 `rid` 去重），规模大时流量会放大。
@@ -364,7 +396,7 @@ JSDOM_PATH=/path/to/node_modules/jsdom node tests/e2e_protocol.cjs
 - 局域网发现依赖广播/组播；路由器/校园网开启 AP 隔离或客户端隔离会失败，请用方式 B 手动填主控 IP，或主控开热点。
 - Android 厂商省电策略可能冻结后台 App：分机放后台可能停止发心跳（8 s 后判掉线，重新回前台会自动重连）；主控放后台时 JS 暂停（原生线程仍收包排队，回前台集中处理）。建议双机/多机测试保持前台或分屏并关闭电池优化。
 - 单包 > 8000 字节会被原生桥拒绝；世界频道消息文本上限 500 字、本地保留 200 条（同步最近 50 条）；每组小群本地保留 100 条（同步最近 30 条）；房间历史同步最近 50 条、本地 200 条；SOS 冷却 10 秒；小群成员固定不释放（掉线仍占组位）；世界成员不主动清理（按 200 条消息窗口滚动）；无云端持久化，清数据或卸载即丢失。
-- 图标为矢量自适应图标，部分老系统启动器可能只显示简化图标；外观自动跟随系统浅/深色（应用内无手动主题开关）；仅简体中文。
+- 图标为矢量自适应图标，部分老系统启动器可能只显示简化图标；应用默认深色（OLED 纯黑），可在设置中切换深色 / 浅色 / 跟随系统，并可选择智能 / 深度 / 均衡三档省电；仅简体中文。厂商 ROM 的「超级省电 / 冻结后台」可能覆盖应用内设置，需将应用加入电池优化白名单。
 
 **排障**
 

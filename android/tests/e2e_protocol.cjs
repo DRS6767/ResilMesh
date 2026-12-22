@@ -666,7 +666,7 @@ async function main() {
   setInput(S, S.document.getElementById('worldInput'), sWorldText);
   click(S.document.getElementById('worldSendBtn'));
   await until(() => A.__RM.state().worldMessages.some(m => m.text === sWorldText) && P.__RM.state().worldMessages.some(m => m.text === sWorldText), 5000, 'S 的世界消息经 3 跳送达主控并广播到 A / P');
-  await sleep(300);
+  await until(() => A.__RM.state().worldMessages.some(m => m.text === sWorldText) && S.__RM.state().worldPending.length === 0, 2500, 'S 收到经 3 跳回传的世界频道回显');
   ok(A.__RM.state().worldMessages.find(m => m.text === sWorldText).hops === 3, 'S 的世界消息在接收端标记为 3 跳');
   ok(S.__RM.state().worldPending.length === 0, 'S 收到经 3 跳回传的回显');
   tab(S, 'device');
@@ -676,6 +676,65 @@ async function main() {
   await sleep(150);
   ok(txt(B).indexOf('正在帮助 1 台设备接入') >= 0, '链式场景下 B 仍只直连中继 1 台设备（R），说明 S 由 R 转发而非广播直达');
 
+  console.log('\n== 18. 默认深色、多档省电与低电量自动降档 ==');
+  // 默认值：不依赖系统外观，直接深色 + 纯黑 OLED + 智能省电
+  ok(M.document.documentElement.dataset.theme === 'dark', '主控端默认深色主题（不依赖系统外观）');
+  ok(A.document.documentElement.dataset.theme === 'dark', '分机端默认深色主题（不依赖系统外观）');
+  ok(M.document.querySelector('meta[name="theme-color"]').getAttribute('content') === '#000000', '深色默认使用 OLED 纯黑主题色 #000000');
+  ok(M.__RM.appearance().power.mode === 'smart' && M.__RM.appearance().effectivePower === 'smart' && M.__RM.appearance().profile.poll === 240 && M.__RM.appearance().profile.wifi === 'normal', '主控默认智能省电：收包 240ms + 标准 Wi‑Fi 锁');
+  ok(A.__RM.appearance().power.mode === 'smart' && A.__RM.appearance().effectivePower === 'smart' && A.__RM.appearance().profile.sched === 400 && A.__RM.appearance().profile.wifi === 'normal', '分机默认智能省电：调度 400ms + 标准 Wi‑Fi 锁');
+  ok(mBridge.cmds.some(c => c.cmd === 'setPowerMode' && c.mode === 'smart'), '原生桥收到 setPowerMode=smart（默认不启用 HIGH_PERF Wi‑Fi 锁）');
+  ok(M.document.documentElement.getAttribute('data-motion') === 'off' && M.document.documentElement.getAttribute('data-oled') === 'on', '默认关闭动画与过渡，OLED 纯黑背景生效');
+
+  // 主控设置页：主题 / 省电模式 / 开关真实可交互
+  tab(M, 'settings'); await sleep(120);
+  const rootM = M.document.documentElement;
+  ok(!!M.document.querySelector('[data-act="set-theme"][data-id="dark"].active') && !!M.document.querySelector('[data-act="set-power"][data-id="smart"].active'), '主控设置页渲染主题与省电分段控件（默认深色 / 智能省电）');
+  ok(M.document.querySelectorAll('.setting-row .switch').length === 3 && !!M.document.querySelector('[data-act="toggle-auto-low"][aria-checked="true"]') && !!M.document.querySelector('[data-act="toggle-motion"][aria-checked="true"]') && !!M.document.querySelector('[data-act="toggle-oled"][aria-checked="true"]'), '主控设置页渲染 3 个省电开关且默认开启');
+  click(M.document.querySelector('[data-act="set-theme"][data-id="light"]')); await sleep(80);
+  ok(rootM.dataset.theme === 'light' && M.document.querySelector('meta[name="theme-color"]').getAttribute('content') === '#f2f2f7' && M.localStorage.getItem('rm_theme_v1') === 'light', '主控切换浅色主题同步主题色并写入 localStorage');
+  click(M.document.querySelector('[data-act="set-theme"][data-id="system"]')); await sleep(80);
+  ok(M.__RM.appearance().theme === 'system' && M.localStorage.getItem('rm_theme_v1') === 'system', '跟随系统外观选项可选中并持久化');
+  click(M.document.querySelector('[data-act="set-theme"][data-id="dark"]')); await sleep(80);
+  ok(rootM.dataset.theme === 'dark' && M.localStorage.getItem('rm_theme_v1') === 'dark', '切回默认深色主题生效');
+  click(M.document.querySelector('[data-act="set-power"][data-id="ultra"]')); await sleep(80);
+  ok(M.__RM.appearance().effectivePower === 'ultra' && rootM.dataset.power === 'ultra' && M.__RM.appearance().profile.poll === 600 && M.__RM.appearance().profile.sched === 1000 && M.__RM.appearance().profile.linkTimeout === 12000, '切换深度省电：收包/调度/心跳/超时全部降频');
+  ok(mBridge.cmds.some(c => c.cmd === 'setPowerMode' && c.mode === 'ultra') && JSON.parse(M.localStorage.getItem('rm_power_v1')).mode === 'ultra', '深度省电同步原生 setPowerMode=ultra 并持久化');
+  click(M.document.querySelector('[data-act="set-power"][data-id="balanced"]')); await sleep(80);
+  ok(M.__RM.appearance().effectivePower === 'balanced' && M.__RM.appearance().profile.wifi === 'high' && mBridge.cmds.some(c => c.cmd === 'setPowerMode' && c.mode === 'balanced'), '均衡模式启用高性能 Wi‑Fi 锁（仅显式选择时）');
+  click(M.document.querySelector('[data-act="set-power"][data-id="smart"]')); await sleep(80);
+  ok(M.__RM.appearance().effectivePower === 'smart' && M.__RM.appearance().profile.poll === 240, '切回智能省电恢复默认轮询节奏');
+  click(M.document.querySelector('[data-act="toggle-oled"]')); await sleep(80);
+  ok(rootM.dataset.oled === 'off' && M.document.querySelector('meta[name="theme-color"]').getAttribute('content') === '#111113' && JSON.parse(M.localStorage.getItem('rm_power_v1')).oledBlack === false, '关闭 OLED 纯黑 → 深色背景切换为 #111113');
+  click(M.document.querySelector('[data-act="toggle-oled"]')); await sleep(80);
+  click(M.document.querySelector('[data-act="toggle-motion"]')); await sleep(80);
+  ok(rootM.dataset.motion === 'on' && M.__RM.appearance().power.reduceMotion === false, '关闭“关闭动画与过渡”开关 → 恢复动效');
+  click(M.document.querySelector('[data-act="toggle-motion"]')); await sleep(80);
+
+  // 分机设置页
+  tab(A, 'settings'); await sleep(120);
+  ok(!!A.document.querySelector('[data-act="set-theme"][data-id="dark"].active') && !!A.document.querySelector('[data-act="set-power"][data-id="smart"].active') && A.document.querySelectorAll('.setting-row .switch').length === 3, '分机设置页渲染深色省电面板与 3 个省电开关');
+  click(A.document.querySelector('[data-act="set-theme"][data-id="light"]')); await sleep(80);
+  ok(A.document.documentElement.dataset.theme === 'light' && A.localStorage.getItem('rm_theme_v1') === 'light', '分机可切换浅色主题并持久化');
+  click(A.document.querySelector('[data-act="set-theme"][data-id="dark"]')); await sleep(80);
+
+  // 低电量自动深度省电 + 恢复
+  const lowBridge = new FakeBridge(bus, { ip: '192.168.1.31', port: 51005, mode: 'member', info: { localIps: ['192.168.1.31'], batteryPct: 15, charging: false, tempC: 30 } });
+  bus.add({ ip: '192.168.1.31', port: 51005, bridge: lowBridge, enqueue: s => lowBridge.inbox.push(s), broadcast: false, loopback: false });
+  const L = loadPage(memberHtml, lowBridge, 'member-low');
+  await sleep(250);
+  ok(L.__RM.appearance().power.mode === 'smart' && L.__RM.appearance().effectivePower === 'ultra' && L.document.documentElement.dataset.power === 'ultra' && L.__RM.appearance().profile.poll === 600, '低电量 15% 未充电 → 自动切换深度省电（无需手动）');
+  ok(lowBridge.cmds.some(c => c.cmd === 'setPowerMode' && c.mode === 'ultra'), '自动降档同步原生 setPowerMode=ultra');
+  tab(L, 'settings'); await sleep(100);
+  ok(txt(L).indexOf('低电量 15% → 自动深度省电') >= 0 && !!L.document.querySelector('[data-act="set-power"][data-id="smart"].active'), '设置页显示自动深度省电原因，同时保留用户选择“智能省电”');
+  click(L.document.querySelector('[data-act="toggle-auto-low"]')); await sleep(80);
+  ok(L.__RM.appearance().effectivePower === 'smart' && L.__RM.appearance().power.autoLowBattery === false && L.document.documentElement.dataset.power === 'smart', '关闭低电量自动降档 → 恢复所选智能省电');
+  click(L.document.querySelector('[data-act="toggle-auto-low"]')); await sleep(80);
+  ok(L.__RM.appearance().effectivePower === 'ultra', '重新开启自动降档 → 低电量再次触发深度省电');
+  lowBridge.infoData.batteryPct = 80; lowBridge.infoData.tempC = 30;
+  await until(() => L.__RM.appearance().effectivePower === 'smart', 4500, '电量恢复到 80% → 自动退出深度省电');
+  ok(L.__RM.appearance().effectivePower === 'smart' && L.document.documentElement.dataset.power === 'smart', '电量恢复后自动回到用户选择的模式');
+
   console.log('\n== 13. 返回键钩子与错误检查 ==');
   tab(A, 'device');
   await sleep(100);
@@ -683,11 +742,11 @@ async function main() {
   ok(back1 === true && A.__RM.ui.tab === 'chat', '分机在非聊天页按返回 → 回到聊天页');
   const back2 = A.__nativeBack();
   ok(back2 === false, '分机在聊天页按返回 → 交还系统退出应用');
-  for (const [name, win] of [['master', M], ['member-A', A], ['member-B', B], ['member-D', D], ['member-P', P], ['member-Q', Q], ['member-R', R], ['member-S', S]]) {
+  for (const [name, win] of [['master', M], ['member-A', A], ['member-B', B], ['member-D', D], ['member-P', P], ['member-Q', Q], ['member-R', R], ['member-S', S], ['member-low', L]]) {
     ok(win.__errors.length === 0, name + ' 运行期无脚本错误', win.__errors.join(' | ').slice(0, 300));
   }
 
-  for (const w of [M, A, B, D, P, Q, R, S]) { try { w.close(); } catch (e) {} }
+  for (const w of [M, A, B, D, P, Q, R, S, L]) { try { w.close(); } catch (e) {} }
 
   console.log('\n========================================');
   console.log('测试结果：通过 ' + passed + ' 项，失败 ' + failed + ' 项');

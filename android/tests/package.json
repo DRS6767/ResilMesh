@@ -1,6 +1,6 @@
 {
   "name": "resilmesh-android-tests",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "ResilMesh Android 双包 jsdom 端到端协议测试",
   "scripts": {
